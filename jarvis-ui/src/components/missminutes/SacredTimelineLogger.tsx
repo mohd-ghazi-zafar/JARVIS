@@ -118,12 +118,12 @@ export const SacredTimelineLogger: React.FC<SacredTimelineLoggerProps> = ({
             borderRadius: '999px',
             fontSize: '11px',
             fontWeight: 700,
-            color: '#B85210',
+            color: '#ffaa2b',
           }}
         >
           <Calendar size={12} />
           <span>Day {dayNumber} of 30 • Sacred Timeline Experiment</span>
-          <span style={{ color: 'rgba(184, 82, 16, 0.4)' }}>|</span>
+          <span style={{ color: 'rgba(255, 170, 43, 0.4)' }}>|</span>
           <span className="numeral">{events.length} Events Logged</span>
         </div>
       </div>
