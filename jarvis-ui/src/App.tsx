@@ -3,14 +3,14 @@ import { Header } from './components/Header';
 import { Navigation } from './components/Navigation';
 import type { ActiveTab } from './components/Navigation';
 import { SettingsModal } from './components/SettingsModal';
-import { MasterCircadianTaskDial } from './components/dials/MasterCircadianTaskDial';
-import { CommandCoreControls } from './components/circadian/CommandCoreControls';
-import { MissMinutesAvatar } from './components/missminutes/MissMinutesAvatar';
+// Jarvis Command Core Components (Commented out / hidden for Miss Minutes 30-Day Run)
+// import { MasterCircadianTaskDial } from './components/dials/MasterCircadianTaskDial';
+// import { CommandCoreControls } from './components/circadian/CommandCoreControls';
+// import { IntegratedLedger } from './components/tasks/IntegratedLedger';
+// import { WeeklyRhythmSheet } from './components/circadian/WeeklyRhythmSheet';
 import { SacredTimelineLogger } from './components/missminutes/SacredTimelineLogger';
-import { WeeklyRhythmSheet } from './components/circadian/WeeklyRhythmSheet';
 import { PrioritizerDial } from './components/dials/PrioritizerDial';
 import { TaskCard } from './components/tasks/TaskCard';
-import { IntegratedLedger } from './components/tasks/IntegratedLedger';
 import { AddTaskModal } from './components/tasks/AddTaskModal';
 import { TaskActionSheet } from './components/tasks/TaskActionSheet';
 import { AnalyticsDial } from './components/dials/AnalyticsDial';
@@ -22,14 +22,14 @@ import { FileText, CheckCircle2, Plus } from 'lucide-react';
 
 export function App() {
   const [state, setState] = useState<JarvisGlobalState>(loadState);
-  const [activeTab, setActiveTab] = useState<ActiveTab>('core');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('timeline');
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isRhythmSheetOpen, setIsRhythmSheetOpen] = useState(false);
+  // const [isRhythmSheetOpen, setIsRhythmSheetOpen] = useState(false);
   const [isAddTaskOpen, setIsAddTaskOpen] = useState(false);
   const [selectedTaskForAction, setSelectedTaskForAction] = useState<TaskItem | null>(null);
   const [isReportSheetOpen, setIsReportSheetOpen] = useState(false);
   const [analyticsTimeframe, setAnalyticsTimeframe] = useState<'Day' | 'Week' | 'Month'>('Week');
-  const [isShieldActive, setIsShieldActive] = useState(false);
+  const [_isShieldActive, setIsShieldActive] = useState(false);
 
   // Sync to localStorage
   useEffect(() => {
@@ -98,7 +98,11 @@ export function App() {
     return () => clearInterval(interval);
   }, [state.focusSession.active, state.focusSession.paused]);
 
-  // Circadian Schedule Adjustments
+  /*
+  // =========================================================================
+  // JARVIS CORE CONTROLLERS (COMMENTED OUT FOR MISS MINUTES 30-DAY EXPERIMENT)
+  // Uncomment to re-enable 24h circadian schedule adjustments & lock enforcer
+  // =========================================================================
   const handleTimeChange = (sleep: string, wake: string) => {
     setState((prev) => ({
       ...prev,
@@ -144,6 +148,7 @@ export function App() {
     }));
     sound.playDialClick(1500);
   };
+  */
 
   // Focus Session Controls
   const handleSelectDuration = (minutes: number) => {
@@ -293,7 +298,7 @@ export function App() {
     setIsShieldActive(false);
   };
 
-  const activeTask = state.tasks.find((t) => t.id === state.focusSession.taskId) || null;
+  // const activeTask = state.tasks.find((t) => t.id === state.focusSession.taskId) || null;
   const currentDayMetric = state.metrics[state.selectedMetricDayIndex] || state.metrics[state.metrics.length - 1];
 
   // Sacred Timeline Data Operations
@@ -339,69 +344,58 @@ export function App() {
       <Header
         title={getHeaderTitle()}
         onOpenSettings={() => setIsSettingsOpen(true)}
-        showBack={activeTab !== 'core'}
-        onPrevModule={() => setActiveTab('core')}
+        showBack={activeTab !== 'timeline'}
+        onPrevModule={() => setActiveTab('timeline')}
       />
 
-      {/* VIEW 1: MISS MINUTES COCKPIT (Circadian Anchor + Sacred Timeline Focus) */}
-      {activeTab === 'core' && (
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
-          {/* Miss Minutes Animated Vector Avatar Companion */}
-          <div style={{ marginBottom: '8px' }}>
-            <MissMinutesAvatar
-              size={110}
-              mood={state.focusSession.active ? 'focus' : 'cheerful'}
-              onClick={() => setActiveTab('timeline')}
+      {/* 
+        =======================================================================
+        JARVIS COMMAND CORE (COMMENTED OUT / HIDDEN FOR MISS MINUTES 30-DAY EXPERIMENT)
+        Uncomment when ready to reactivate the 24-hour concentric circadian cockpit.
+        =======================================================================
+        activeTab === 'core' && (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
+            <MasterCircadianTaskDial
+              sleepTime={state.circadian.sleepTime}
+              wakeTime={state.circadian.wakeTime}
+              isLocked={state.circadian.isLocked}
+              onTimeChange={handleTimeChange}
+              focusSession={state.focusSession}
+              activeTask={activeTask}
+              onToggleFocus={handleTogglePlayFocus}
+              onResetFocus={handleResetFocus}
+              windDownLeadMinutes={state.circadian.windDownLeadMinutes}
+            />
+            <CommandCoreControls
+              schedule={state.circadian}
+              onToggleLock={handleToggleLock}
+              selectedDuration={state.focusSession.durationMinutes}
+              onSelectDuration={handleSelectDuration}
+              isShieldActive={isShieldActive}
+              onToggleShield={() => setIsShieldActive(!isShieldActive)}
+              onSelectLeadTime={handleSelectLeadTime}
+              onAddGrace={handleAddGrace}
+              onOpenRhythmSheet={() => setIsRhythmSheetOpen(!isRhythmSheetOpen)}
+              isSessionActive={state.focusSession.active}
+            />
+            <IntegratedLedger
+              tasks={state.tasks}
+              activeTaskId={state.focusSession.taskId}
+              isSessionActive={state.focusSession.active}
+              isSessionPaused={state.focusSession.paused}
+              onToggleTaskComplete={handleToggleTaskComplete}
+              onStartFocusOnTask={handleStartFocusOnTask}
+              onOpenActions={(t) => setSelectedTaskForAction(t)}
+              onOpenAddTask={() => setIsAddTaskOpen(true)}
+            />
+            <WeeklyRhythmSheet
+              metrics={state.metrics}
+              isOpen={isRhythmSheetOpen}
+              onToggle={() => setIsRhythmSheetOpen(!isRhythmSheetOpen)}
             />
           </div>
-
-          {/* 24-Hour Master Circadian & Focus Dial */}
-          <MasterCircadianTaskDial
-            sleepTime={state.circadian.sleepTime}
-            wakeTime={state.circadian.wakeTime}
-            isLocked={state.circadian.isLocked}
-            onTimeChange={handleTimeChange}
-            focusSession={state.focusSession}
-            activeTask={activeTask}
-            onToggleFocus={handleTogglePlayFocus}
-            onResetFocus={handleResetFocus}
-            windDownLeadMinutes={state.circadian.windDownLeadMinutes}
-          />
-
-          {/* Core Controls Strip: Lock, Focus Duration, Shield Toggle */}
-          <CommandCoreControls
-            schedule={state.circadian}
-            onToggleLock={handleToggleLock}
-            selectedDuration={state.focusSession.durationMinutes}
-            onSelectDuration={handleSelectDuration}
-            isShieldActive={isShieldActive}
-            onToggleShield={() => setIsShieldActive(!isShieldActive)}
-            onSelectLeadTime={handleSelectLeadTime}
-            onAddGrace={handleAddGrace}
-            onOpenRhythmSheet={() => setIsRhythmSheetOpen(!isRhythmSheetOpen)}
-            isSessionActive={state.focusSession.active}
-          />
-
-          {/* Integrated Directives Ledger */}
-          <IntegratedLedger
-            tasks={state.tasks}
-            activeTaskId={state.focusSession.taskId}
-            isSessionActive={state.focusSession.active}
-            isSessionPaused={state.focusSession.paused}
-            onToggleTaskComplete={handleToggleTaskComplete}
-            onStartFocusOnTask={handleStartFocusOnTask}
-            onOpenActions={(t) => setSelectedTaskForAction(t)}
-            onOpenAddTask={() => setIsAddTaskOpen(true)}
-          />
-
-          {/* Slide-Up Weekly Rhythm Sheet */}
-          <WeeklyRhythmSheet
-            metrics={state.metrics}
-            isOpen={isRhythmSheetOpen}
-            onToggle={() => setIsRhythmSheetOpen(!isRhythmSheetOpen)}
-          />
-        </div>
-      )}
+        )
+      */}
 
       {/* VIEW 2: SACRED TIMELINE (Everyday Schedule & Activity Logger + Sherlock Holmes Data Vault) */}
       {activeTab === 'timeline' && (

@@ -27,7 +27,7 @@ export const ExecutiveReportSheet: React.FC<ExecutiveReportSheetProps> = ({
   }, [currentMetric]);
 
   const reportText = useMemo(() => {
-    return `[JARVIS EXECUTIVE DEBRIEF - ${formattedDate}]
+    return `[SACRED TIMELINE EXECUTIVE DEBRIEF - ${formattedDate}]
 ------------------------------------------------------------
 1. CIRCADIAN ANCHOR COMPLIANCE:
    • Sleep Window: ${state.circadian.sleepTime} - ${state.circadian.wakeTime}
@@ -46,7 +46,7 @@ export const ExecutiveReportSheet: React.FC<ExecutiveReportSheetProps> = ({
    • Operational Level: Level ${state.settings.strictnessLevel} (Nominal Governance)
    • Distraction Shield Posture: ${state.settings.autoDistractionShield ? 'ACTIVE INTERCEPTION' : 'MANUAL'}
 ------------------------------------------------------------
-Axiom: Zero conversational filler. Execution proceeding within parameters.`;
+Miss Minutes Axiom: For all time. Always.`;
   }, [formattedDate, state.circadian.sleepTime, state.circadian.wakeTime, state.circadian.isLocked, state.settings.strictnessLevel, state.settings.autoDistractionShield, currentMetric.sleepDurationHours, currentMetric.adherenceScore, currentMetric.deepWorkHours, totalTasks, completedCount, pendingCount, completionRate]);
 
   if (!isOpen) return null;
@@ -68,7 +68,7 @@ Axiom: Zero conversational filler. Execution proceeding within parameters.`;
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Terminal size={18} color="var(--accent-slate)" />
             <h2 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)' }}>
-              Jarvis Evening Debrief
+              Sacred Timeline Debrief
             </h2>
           </div>
           <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)' }}>

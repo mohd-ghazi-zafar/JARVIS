@@ -1,8 +1,8 @@
 import React from 'react';
-import { Clock, Sparkles, Target, BarChart3 } from 'lucide-react';
+import { Sparkles, Target, BarChart3 } from 'lucide-react';
 import { sound } from '../utils/audio';
 
-export type ActiveTab = 'core' | 'timeline' | 'tasks' | 'analytics';
+export type ActiveTab = 'timeline' | 'tasks' | 'analytics' | 'core';
 
 interface NavigationProps {
   activeTab: ActiveTab;
@@ -11,10 +11,9 @@ interface NavigationProps {
 
 export const Navigation: React.FC<NavigationProps> = ({ activeTab, onTabChange }) => {
   const tabs: { id: ActiveTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'core', label: 'Clock', icon: <Clock size={15} /> },
     { id: 'timeline', label: 'Timeline', icon: <Sparkles size={15} /> },
     { id: 'tasks', label: 'Directives', icon: <Target size={15} /> },
-    { id: 'analytics', label: 'Data', icon: <BarChart3 size={15} /> },
+    { id: 'analytics', label: 'Data Vault', icon: <BarChart3 size={15} /> },
   ];
 
   return (
