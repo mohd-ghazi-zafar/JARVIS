@@ -1198,8 +1198,8 @@ export function MissMinutes3D({
 
     const handleWindowResize = () => {
       if (!container || !cameraRef.current || !rendererRef.current) return;
-      const w = container.clientWidth || (compact ? 90 : window.innerWidth);
-      const h = container.clientHeight || (compact ? 90 : window.innerHeight);
+      const w = container.clientWidth || (compact ? 320 : window.innerWidth);
+      const h = container.clientHeight || (compact ? 135 : window.innerHeight);
       cameraRef.current.aspect = w / h;
       cameraRef.current.updateProjectionMatrix();
       rendererRef.current.setSize(w, h);
@@ -1207,6 +1207,11 @@ export function MissMinutes3D({
 
     window.addEventListener('resize', handleWindowResize);
     window.addEventListener('pointermove', handlePointerMove);
+
+    const resizeObserver = new ResizeObserver(() => {
+      handleWindowResize();
+    });
+    resizeObserver.observe(container);
 
     // 6. Animation Loop
     const clock = new THREE.Clock();
@@ -1278,6 +1283,7 @@ export function MissMinutes3D({
 
       window.removeEventListener('resize', handleWindowResize);
       window.removeEventListener('pointermove', handlePointerMove);
+      resizeObserver.disconnect();
 
       renderer.dispose();
       if (renderer.domElement.parentNode) {
@@ -1302,6 +1308,7 @@ export function MissMinutes3D({
           pointerEvents: 'none',
           userSelect: 'none',
           touchAction: 'none',
+          borderRadius: 'inherit',
           ...style,
         }}
       >
@@ -1315,9 +1322,16 @@ export function MissMinutes3D({
             pointerEvents: 'none',
           }}
         />
-        {/* CRT Scanline & Vignette Effects */}
-        <div className="crt-flicker fixed inset-0 pointer-events-none z-[4]" />
-        <div className="crt-overlay fixed inset-0 pointer-events-none z-[5]" />
+        {/* Local Scanline & Vignette Overlay */}
+        <div
+          className="crt-overlay"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            pointerEvents: 'none',
+            borderRadius: 'inherit',
+          }}
+        />
       </div>
     );
   }
