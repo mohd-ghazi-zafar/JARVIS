@@ -7,8 +7,6 @@ export type CharacterState = 'idle' | 'wave' | 'spin' | 'alert';
 
 interface MissMinutes3DProps {
   onStateChange?: (state: CharacterState) => void;
-  onRequestOpenLogger?: () => void;
-  timelineEventCount?: number;
 }
 
 const DIALOGUE_LINES: Record<string, string[]> = {
@@ -43,11 +41,7 @@ const DIALOGUE_LINES: Record<string, string[]> = {
   ],
 };
 
-export function MissMinutes3D({
-  onStateChange,
-  onRequestOpenLogger,
-  timelineEventCount = 0,
-}: MissMinutes3DProps) {
+export function MissMinutes3D({ onStateChange }: MissMinutes3DProps = {}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const speechBubbleRef = useRef<HTMLDivElement>(null);
 
@@ -1280,38 +1274,22 @@ export function MissMinutes3D({
           </div>
         </div>
 
-        {/* Telemetry / Interaction Hints / Sacred Timeline Vault pill */}
-        <div className="flex items-center gap-2 pointer-events-auto">
-          <div className="tva-panel rounded-xl px-3.5 py-2 hidden md:flex items-center gap-4 text-xs">
-            <div>
-              <span className="text-orange-500/80 block text-[10px]">TIMELINE VARIANCE</span>
-              <span
-                id="variance-readout"
-                className={`font-bold ${isAlertMode ? 'text-red-400' : 'text-orange-200'}`}
-              >
-                {varianceText}
-              </span>
-            </div>
-            <div className="h-6 w-[1px] bg-orange-500/30" />
-            <div>
-              <span className="text-orange-500/80 block text-[10px]">INTERACTION</span>
-              <span className="text-orange-200">DRAG TO ORBIT • CLICK TO POKE</span>
-            </div>
-          </div>
-
-          {onRequestOpenLogger && (
-            <button
-              onClick={onRequestOpenLogger}
-              className="tva-btn tva-panel rounded-xl px-3.5 py-2 flex items-center gap-2 text-xs font-bold tracking-wider uppercase"
-              title="Open Sacred Timeline Log & Vault"
+        {/* Telemetry / Interaction Hints */}
+        <div className="tva-panel rounded-xl px-3.5 py-2 hidden md:flex items-center gap-4 text-xs pointer-events-auto">
+          <div>
+            <span className="text-orange-500/80 block text-[10px]">TIMELINE VARIANCE</span>
+            <span
+              id="variance-readout"
+              className={`font-bold ${isAlertMode ? 'text-red-400' : 'text-orange-200'}`}
             >
-              <span>📜</span>
-              <span>Timeline Log</span>
-              <span className="bg-orange-500/30 border border-orange-400/40 px-1.5 py-0.5 rounded text-[10px]">
-                {timelineEventCount}
-              </span>
-            </button>
-          )}
+              {varianceText}
+            </span>
+          </div>
+          <div className="h-6 w-[1px] bg-orange-500/30" />
+          <div>
+            <span className="text-orange-500/80 block text-[10px]">INTERACTION</span>
+            <span className="text-orange-200">DRAG TO ORBIT • CLICK TO POKE</span>
+          </div>
         </div>
       </header>
 
