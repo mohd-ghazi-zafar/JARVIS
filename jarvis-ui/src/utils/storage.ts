@@ -142,6 +142,33 @@ export const DEFAULT_STATE: JarvisGlobalState = {
     autoDistractionShield: true,
   },
   selectedMetricDayIndex: 6, // Sunday / Today
+  timelineEvents: [
+    {
+      id: 'tlog-1',
+      title: 'Morning Focus: Architecture & Models',
+      category: 'deep_work',
+      startTime: '09:30',
+      endTime: '10:45',
+      durationMinutes: 75,
+      energyRating: 5,
+      notes: 'Initial blueprint setup for 30-day timeline',
+      timestamp: new Date(Date.now() - 14400000).toISOString(),
+      dayNumber: 1,
+    },
+    {
+      id: 'tlog-2',
+      title: 'Algorithm & Logic Review',
+      category: 'study',
+      startTime: '11:15',
+      endTime: '12:00',
+      durationMinutes: 45,
+      energyRating: 4,
+      notes: 'Evaluating schedule models',
+      timestamp: new Date(Date.now() - 7200000).toISOString(),
+      dayNumber: 1,
+    },
+  ],
+  experimentStartDate: new Date().toISOString(),
 };
 
 export function loadState(): JarvisGlobalState {
@@ -177,4 +204,48 @@ export function resetState(): JarvisGlobalState {
     localStorage.removeItem(STORAGE_KEY);
   }
   return DEFAULT_STATE;
+}
+
+export function exportSacredTimelineJSON(state: JarvisGlobalState): void {
+  if (typeof window === 'undefined') return;
+  const payload = {
+    title: 'Miss Minutes - Sacred Timeline Dataset',
+    exportedAt: new Date().toISOString(),
+    experimentStartDate: state.experimentStartDate,
+    totalEventsLogged: state.timelineEvents.length,
+    events: state.timelineEvents,
+    circadian: state.circadian,
+    metrics: state.metrics,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `sacred_timeline_data_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export function exportSacredTimelineCSV(state: JarvisGlobalState): void {
+  if (typeof window === 'undefined') return;
+  const headers = ['Day', 'Start', 'End', 'Duration(mins)', 'Category', 'Title', 'Energy', 'Notes', 'Timestamp'];
+  const rows = state.timelineEvents.map((evt) => [
+    evt.dayNumber,
+    `"${evt.startTime}"`,
+    `"${evt.endTime}"`,
+    evt.durationMinutes,
+    `"${evt.category}"`,
+    `"${evt.title.replace(/"/g, '""')}"`,
+    evt.energyRating,
+    `"${(evt.notes || '').replace(/"/g, '""')}"`,
+    `"${evt.timestamp}"`,
+  ]);
+  const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `sacred_timeline_data_${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
 }

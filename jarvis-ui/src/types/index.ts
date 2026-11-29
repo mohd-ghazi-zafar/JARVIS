@@ -42,6 +42,21 @@ export interface DayMetric {
   adherenceScore: number; // 0-100
 }
 
+export type TimelineCategory = 'deep_work' | 'study' | 'health' | 'routine' | 'rest';
+
+export interface TimelineEvent {
+  id: string;
+  title: string;
+  category: TimelineCategory;
+  startTime: string;
+  endTime: string;
+  durationMinutes: number;
+  energyRating: number; // 1-5
+  notes?: string;
+  timestamp: string;
+  dayNumber: number; // e.g. Day 1 of 30
+}
+
 export interface JarvisSettings {
   soundEnabled: boolean;
   strictnessLevel: 1 | 2 | 3;
@@ -56,4 +71,8 @@ export interface JarvisGlobalState {
   metrics: DayMetric[];
   settings: JarvisSettings;
   selectedMetricDayIndex: number; // 0-6
+  timelineEvents: TimelineEvent[];
+  experimentStartDate: string;
 }
+
+export type MissMinutesGlobalState = JarvisGlobalState;

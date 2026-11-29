@@ -5,8 +5,8 @@ import type { ActiveTab } from './components/Navigation';
 import { SettingsModal } from './components/SettingsModal';
 import { MasterCircadianTaskDial } from './components/dials/MasterCircadianTaskDial';
 import { CommandCoreControls } from './components/circadian/CommandCoreControls';
-import { CircadianDial } from './components/dials/CircadianDial';
-import { CircadianControls } from './components/circadian/CircadianControls';
+import { MissMinutesAvatar } from './components/missminutes/MissMinutesAvatar';
+import { SacredTimelineLogger } from './components/missminutes/SacredTimelineLogger';
 import { WeeklyRhythmSheet } from './components/circadian/WeeklyRhythmSheet';
 import { PrioritizerDial } from './components/dials/PrioritizerDial';
 import { TaskCard } from './components/tasks/TaskCard';
@@ -15,8 +15,8 @@ import { AddTaskModal } from './components/tasks/AddTaskModal';
 import { TaskActionSheet } from './components/tasks/TaskActionSheet';
 import { AnalyticsDial } from './components/dials/AnalyticsDial';
 import { ExecutiveReportSheet } from './components/analytics/ExecutiveReportSheet';
-import { loadState, saveState, resetState } from './utils/storage';
-import type { JarvisGlobalState, PriorityBand, TaskItem } from './types';
+import { loadState, saveState, resetState, exportSacredTimelineJSON, exportSacredTimelineCSV } from './utils/storage';
+import type { JarvisGlobalState, PriorityBand, TaskItem, TimelineEvent } from './types';
 import { sound } from './utils/audio';
 import { FileText, CheckCircle2, Plus } from 'lucide-react';
 
@@ -55,9 +55,28 @@ export function App() {
               ? { ...m, deepWorkHours: Number((m.deepWorkHours + focusHrs).toFixed(1)) }
               : m
           );
+
+          // Auto-commit to Sacred Timeline dataset
+          const now = new Date();
+          const formatTimeStr = (d: Date) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          const currentTask = prev.tasks.find((t) => t.id === prev.focusSession.taskId);
+          const autoEvent: TimelineEvent = {
+            id: `evt-auto-${Date.now()}`,
+            title: currentTask ? currentTask.title : 'Deep Focus Block',
+            category: 'deep_work',
+            startTime: formatTimeStr(new Date(Date.now() - prev.focusSession.durationMinutes * 60000)),
+            endTime: formatTimeStr(now),
+            durationMinutes: prev.focusSession.durationMinutes,
+            energyRating: 5,
+            notes: 'Completed focus block on Sacred Timeline',
+            timestamp: now.toISOString(),
+            dayNumber: Math.max(1, Math.min(30, Math.floor((Date.now() - new Date(prev.experimentStartDate).getTime()) / 86400000) + 1)),
+          };
+
           return {
             ...prev,
             metrics: updatedMetrics,
+            timelineEvents: [autoEvent, ...prev.timelineEvents],
             focusSession: {
               ...prev.focusSession,
               active: false,
@@ -101,16 +120,6 @@ export function App() {
       },
     }));
     sound.playLockChime(nextLocked);
-  };
-
-  const handleToggleWindDown = () => {
-    setState((prev) => ({
-      ...prev,
-      circadian: {
-        ...prev.circadian,
-        windDownEnabled: !prev.circadian.windDownEnabled,
-      },
-    }));
   };
 
   const handleSelectLeadTime = (mins: 15 | 30 | 45) => {
@@ -287,12 +296,40 @@ export function App() {
   const activeTask = state.tasks.find((t) => t.id === state.focusSession.taskId) || null;
   const currentDayMetric = state.metrics[state.selectedMetricDayIndex] || state.metrics[state.metrics.length - 1];
 
+  // Sacred Timeline Data Operations
+  const handleAddTimelineEvent = (eventData: Omit<TimelineEvent, 'id' | 'timestamp'>) => {
+    const newEvent: TimelineEvent = {
+      ...eventData,
+      id: `evt-${Date.now()}`,
+      timestamp: new Date().toISOString(),
+    };
+    setState((prev) => ({
+      ...prev,
+      timelineEvents: [newEvent, ...prev.timelineEvents],
+    }));
+  };
+
+  const handleDeleteTimelineEvent = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      timelineEvents: prev.timelineEvents.filter((e) => e.id !== id),
+    }));
+  };
+
+  const handleExportJSON = () => {
+    exportSacredTimelineJSON(state);
+  };
+
+  const handleExportCSV = () => {
+    exportSacredTimelineCSV(state);
+  };
+
   const getHeaderTitle = () => {
     switch (activeTab) {
-      case 'core': return 'Command Core';
-      case 'circadian': return 'Circadian Anchor';
-      case 'tasks': return 'Task Prioritizer';
-      case 'analytics': return 'Daily Analytics';
+      case 'core': return 'Miss Minutes';
+      case 'timeline': return 'Sacred Timeline';
+      case 'tasks': return 'Directives';
+      case 'analytics': return 'Sherlock Data Vault';
     }
   };
 
@@ -306,9 +343,18 @@ export function App() {
         onPrevModule={() => setActiveTab('core')}
       />
 
-      {/* VIEW 1: UNIFIED COMMAND CORE (Circadian Anchor + Task Prioritizer Cockpit) */}
+      {/* VIEW 1: MISS MINUTES COCKPIT (Circadian Anchor + Sacred Timeline Focus) */}
       {activeTab === 'core' && (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
+          {/* Miss Minutes Animated Vector Avatar Companion */}
+          <div style={{ marginBottom: '8px' }}>
+            <MissMinutesAvatar
+              size={110}
+              mood={state.focusSession.active ? 'focus' : 'cheerful'}
+              onClick={() => setActiveTab('timeline')}
+            />
+          </div>
+
           {/* 24-Hour Master Circadian & Focus Dial */}
           <MasterCircadianTaskDial
             sleepTime={state.circadian.sleepTime}
@@ -357,32 +403,16 @@ export function App() {
         </div>
       )}
 
-      {/* VIEW 2: CIRCADIAN ANCHOR (Pure 1:1 Design Replica of the Screenshot) */}
-      {activeTab === 'circadian' && (
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', position: 'relative' }}>
-          {/* Pure 24-Hour Circadian Dial */}
-          <CircadianDial
-            sleepTime={state.circadian.sleepTime}
-            wakeTime={state.circadian.wakeTime}
-            isLocked={state.circadian.isLocked}
-            onTimeChange={handleTimeChange}
-          />
-
-          {/* 3 Horizontal Pill Cards matching user screenshot */}
-          <CircadianControls
-            schedule={state.circadian}
-            onToggleLock={handleToggleLock}
-            onToggleWindDown={handleToggleWindDown}
-            onSelectLeadTime={handleSelectLeadTime}
-            onAddGrace={handleAddGrace}
-            onOpenRhythmSheet={() => setIsRhythmSheetOpen(true)}
-          />
-
-          {/* Slide-Up Weekly Rhythm Sheet at bottom of screen */}
-          <WeeklyRhythmSheet
-            metrics={state.metrics}
-            isOpen={isRhythmSheetOpen}
-            onToggle={() => setIsRhythmSheetOpen(!isRhythmSheetOpen)}
+      {/* VIEW 2: SACRED TIMELINE (Everyday Schedule & Activity Logger + Sherlock Holmes Data Vault) */}
+      {activeTab === 'timeline' && (
+        <div style={{ width: '100%' }}>
+          <SacredTimelineLogger
+            events={state.timelineEvents}
+            onAddEvent={handleAddTimelineEvent}
+            onDeleteEvent={handleDeleteTimelineEvent}
+            onExportJSON={handleExportJSON}
+            onExportCSV={handleExportCSV}
+            experimentStartDate={state.experimentStartDate}
           />
         </div>
       )}
@@ -548,7 +578,7 @@ export function App() {
             style={{ width: '100%', marginTop: '16px', padding: '14px' }}
           >
             <FileText size={16} />
-            <span>Generate Jarvis Executive Briefing</span>
+            <span>Generate Sacred Timeline Briefing</span>
           </button>
         </div>
       )}

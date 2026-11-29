@@ -135,7 +135,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         {/* Reset to Blueprint Defaults */}
         <button
           onClick={() => {
-            if (confirm('Reset all schedules, tasks, and settings to Jarvis Blueprint defaults?')) {
+            if (confirm('Reset all schedules, tasks, and settings to Sacred Timeline defaults?')) {
               onResetDefaults();
               onClose();
               sound.playLockChime(false);
