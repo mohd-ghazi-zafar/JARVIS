@@ -1395,7 +1395,18 @@ export function MissMinutes3D({
       <div
         ref={speechBubbleRef}
         id="speech-bubble"
-        className="fixed top-20 sm:top-24 left-1/2 -translate-x-1/2 z-10 pointer-events-none opacity-0 scale-90 max-w-[90vw] sm:max-w-md"
+        className="fixed top-16 sm:top-24 left-1/2 -translate-x-1/2 z-20 pointer-events-none opacity-0 scale-90 max-w-[90vw] sm:max-w-md"
+        style={{
+          position: 'fixed',
+          top: '64px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: 20,
+          pointerEvents: 'none',
+          opacity: 0,
+          maxWidth: '90vw',
+          width: '360px',
+        }}
       >
         <div className="tva-panel rounded-2xl px-5 py-3 text-center border-orange-400/70">
           <p
@@ -1409,11 +1420,48 @@ export function MissMinutes3D({
 
       {/* Bottom Control Deck */}
       {!hideControlDeck && (
-        <footer className="fixed bottom-0 left-0 right-0 z-10 p-3 sm:p-5 flex flex-col items-center pointer-events-none">
-          <div className="tva-panel rounded-2xl p-2.5 sm:p-3 w-full max-w-2xl pointer-events-auto">
-            <div className="flex items-center justify-between px-1 pb-2 mb-2 border-b border-orange-500/25 text-[10px] sm:text-xs text-orange-400/80 uppercase tracking-widest">
+        <footer
+          style={{
+            position: 'fixed',
+            bottom: '72px',
+            left: 0,
+            right: 0,
+            zIndex: 20,
+            padding: '8px 10px',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            pointerEvents: 'none',
+            boxSizing: 'border-box',
+          }}
+        >
+          <div
+            className="tva-panel"
+            style={{
+              padding: '10px 12px',
+              borderRadius: '16px',
+              width: '100%',
+              maxWidth: '440px',
+              pointerEvents: 'auto',
+              boxSizing: 'border-box',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                paddingBottom: '6px',
+                marginBottom: '8px',
+                borderBottom: '1px solid rgba(255, 106, 0, 0.25)',
+                fontSize: '10px',
+                color: 'rgba(255, 170, 43, 0.8)',
+                letterSpacing: '0.4px',
+                textTransform: 'uppercase',
+              }}
+            >
               <span>Temporal Behavior Matrix</span>
-              <span id="active-mode-label" className="text-orange-200">
+              <span id="active-mode-label" style={{ color: '#ffd080', fontWeight: 700 }}>
                 Mode:{' '}
                 {currentState === 'idle'
                   ? 'Idle Float'
@@ -1426,11 +1474,18 @@ export function MissMinutes3D({
                         : 'TVA Alert / Glitch'}
               </span>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 sm:gap-2">
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(5, 1fr)',
+                gap: '4px',
+                width: '100%',
+              }}
+            >
               <button
                 id="btn-idle"
                 onClick={() => setCharacterState('idle')}
-                className={`tva-btn rounded-xl py-2 px-2 sm:px-3 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 ${
+                className={`tva-btn rounded-xl py-2 px-1 text-[11px] font-bold tracking-wider uppercase flex items-center justify-center gap-1 ${
                   currentState === 'idle' ? 'active' : ''
                 }`}
               >
@@ -1439,7 +1494,7 @@ export function MissMinutes3D({
               <button
                 id="btn-wander"
                 onClick={() => setCharacterState('wander')}
-                className={`tva-btn rounded-xl py-2 px-2 sm:px-3 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 ${
+                className={`tva-btn rounded-xl py-2 px-1 text-[11px] font-bold tracking-wider uppercase flex items-center justify-center gap-1 ${
                   currentState === 'wander' ? 'active' : ''
                 }`}
               >
@@ -1448,7 +1503,7 @@ export function MissMinutes3D({
               <button
                 id="btn-wave"
                 onClick={() => setCharacterState('wave')}
-                className={`tva-btn rounded-xl py-2 px-2 sm:px-3 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 ${
+                className={`tva-btn rounded-xl py-2 px-1 text-[11px] font-bold tracking-wider uppercase flex items-center justify-center gap-1 ${
                   currentState === 'wave' ? 'active' : ''
                 }`}
               >
@@ -1457,7 +1512,7 @@ export function MissMinutes3D({
               <button
                 id="btn-spin"
                 onClick={() => setCharacterState('spin')}
-                className={`tva-btn rounded-xl py-2 px-2 sm:px-3 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 ${
+                className={`tva-btn rounded-xl py-2 px-1 text-[11px] font-bold tracking-wider uppercase flex items-center justify-center gap-1 ${
                   currentState === 'spin' ? 'active' : ''
                 }`}
               >
@@ -1466,7 +1521,7 @@ export function MissMinutes3D({
               <button
                 id="btn-alert"
                 onClick={() => setCharacterState('alert')}
-                className={`tva-btn btn-alert rounded-xl py-2 px-2 sm:px-3 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 ${
+                className={`tva-btn btn-alert rounded-xl py-2 px-1 text-[11px] font-bold tracking-wider uppercase flex items-center justify-center gap-1 ${
                   currentState === 'alert' ? 'active' : ''
                 }`}
               >

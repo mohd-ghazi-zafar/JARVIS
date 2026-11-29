@@ -6,6 +6,7 @@ import { DataVault } from './components/missminutes/DataVault';
 import { loadState, saveState, exportSacredTimelineJSON, exportSacredTimelineCSV } from './utils/storage';
 import type { JarvisGlobalState, TimelineEvent, TimelineCategory } from './types';
 import { sound } from './utils/audio';
+import { Clock, Timer, Sparkles, Database } from 'lucide-react';
 
 type ActiveTab = 'cycle' | 'timer' | 'mascot' | 'vault';
 
@@ -112,11 +113,14 @@ export default function App() {
 
   return (
     <div
-      className="relative w-full h-full min-h-screen overflow-hidden"
       style={{
+        position: 'relative',
+        width: '100%',
+        minHeight: '100vh',
         backgroundColor: '#120902',
         color: '#ffaa2b',
         fontFamily: "'Share Tech Mono', monospace",
+        overflowX: 'hidden',
       }}
     >
       {/* 1. LIVING 3D MISS MINUTES MASCOT (THREE.JS + GSAP) */}
@@ -127,117 +131,267 @@ export default function App() {
         forcedSpeech={forcedSpeech}
       />
 
-      {/* 2. TOP UNIFIED TVA COMMAND DECK & NAVIGATION */}
-      <header className="fixed top-0 left-0 right-0 z-20 p-2.5 sm:p-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+      {/* 2. FIXED MOBILE TOP BAR */}
+      <header
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 25,
+          padding: '8px 12px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          maxWidth: '480px',
+          margin: '0 auto',
+          pointerEvents: 'none',
+          boxSizing: 'border-box',
+        }}
+      >
         {/* Left: TVA Identity */}
-        <div className="tva-panel rounded-xl px-3.5 py-2 flex items-center gap-2.5 pointer-events-auto">
-          <div className="w-7 h-7 rounded-lg border border-orange-400/60 bg-orange-500/20 flex items-center justify-center font-bold text-orange-300 text-xs shadow-inner">
+        <div
+          className="tva-panel"
+          style={{
+            padding: '6px 10px',
+            borderRadius: '12px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            pointerEvents: 'auto',
+          }}
+        >
+          <div
+            style={{
+              width: '26px',
+              height: '26px',
+              borderRadius: '8px',
+              border: '1px solid rgba(255, 136, 0, 0.6)',
+              backgroundColor: 'rgba(255, 106, 0, 0.2)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontWeight: 700,
+              fontSize: '11px',
+              color: '#ffd080',
+            }}
+          >
             TVA
           </div>
           <div>
-            <div className="flex items-center gap-1.5">
-              <h1 className="font-bold text-xs sm:text-sm tracking-wider text-orange-200 uppercase tva-glow-text">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span
+                style={{
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  letterSpacing: '0.4px',
+                  textTransform: 'uppercase',
+                  color: '#ffffff',
+                }}
+                className="tva-glow-text"
+              >
                 Miss Minutes
-              </h1>
-              <span className="w-1.5 h-1.5 rounded-full bg-orange-400 animate-ping" />
+              </span>
+              <span
+                style={{
+                  width: '6px',
+                  height: '6px',
+                  borderRadius: '50%',
+                  backgroundColor: '#ff6a00',
+                  boxShadow: '0 0 6px #ff6a00',
+                  display: 'inline-block',
+                }}
+              />
             </div>
-            <p className="text-[10px] text-orange-400/80 uppercase tracking-widest">
+            <div style={{ fontSize: '9px', color: 'rgba(255, 170, 43, 0.8)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>
               Day {dayNumber}/30 • 24h Cycle
-            </p>
+            </div>
           </div>
         </div>
 
-        {/* Center: Module Navigation Switcher */}
-        <nav className="tva-panel rounded-xl p-1 flex items-center gap-1 pointer-events-auto overflow-x-auto max-w-full">
-          <button
-            onClick={() => handleSwitchTab('cycle')}
-            className={`tva-btn px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 ${
-              activeTab === 'cycle' ? 'active text-white' : 'text-orange-300/80 hover:text-white'
-            }`}
-          >
-            <span>⏱ 24h Cycle</span>
-            <span className="bg-orange-500/30 border border-orange-400/40 px-1 rounded text-[10px]">
-              {state.timelineEvents.length}
-            </span>
-          </button>
-
-          <button
-            onClick={() => handleSwitchTab('timer')}
-            className={`tva-btn px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 ${
-              activeTab === 'timer' ? 'active text-white' : 'text-orange-300/80 hover:text-white'
-            }`}
-          >
-            <span>⏲ Focus Timer</span>
-          </button>
-
-          <button
-            onClick={() => handleSwitchTab('mascot')}
-            className={`tva-btn px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${
-              activeTab === 'mascot' ? 'active text-white' : 'text-orange-300/80 hover:text-white'
-            }`}
-          >
-            <span>✦ 3D Mascot</span>
-          </button>
-
-          <button
-            onClick={() => handleSwitchTab('vault')}
-            className={`tva-btn px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 ${
-              activeTab === 'vault' ? 'active text-white' : 'text-orange-300/80 hover:text-white'
-            }`}
-          >
-            <span>💾 Data Vault</span>
-          </button>
-        </nav>
-
-        {/* Right: Telemetry Variance */}
-        <div className="tva-panel rounded-xl px-3 py-1.5 hidden lg:flex items-center gap-3 text-xs pointer-events-auto">
-          <div>
-            <span className="text-orange-500/80 block text-[9px]">TIMELINE VARIANCE</span>
-            <span className="text-orange-200 font-bold">0.00% [STABLE]</span>
-          </div>
+        {/* Right: Variance readout */}
+        <div
+          className="tva-panel"
+          style={{
+            padding: '6px 10px',
+            borderRadius: '12px',
+            fontSize: '10px',
+            fontWeight: 700,
+            color: '#ffd080',
+            pointerEvents: 'auto',
+          }}
+        >
+          0.00% [STABLE]
         </div>
       </header>
 
-      {/* 3. ACTIVE DASHBOARD VIEWS (FLOATING TVA GLASS PANELS) */}
+      {/* 3. MAIN MOBILE CONTENT CONTAINER */}
       {activeTab !== 'mascot' && (
-        <div
-          className="fixed inset-0 z-10 flex justify-center items-start overflow-y-auto pointer-events-auto"
+        <main
           style={{
-            padding: '76px 12px 32px 12px',
-            backgroundColor: 'rgba(18, 9, 2, 0.55)',
-            backdropFilter: 'blur(4px)',
-            WebkitBackdropFilter: 'blur(4px)',
+            position: 'relative',
+            zIndex: 10,
+            width: '100%',
+            maxWidth: '480px',
+            margin: '0 auto',
+            paddingTop: '60px',
+            paddingBottom: '96px',
+            paddingLeft: '12px',
+            paddingRight: '12px',
+            boxSizing: 'border-box',
           }}
         >
-          <div className="w-full max-w-xl my-auto animate-in fade-in zoom-in-95 duration-200">
-            {activeTab === 'cycle' && (
-              <Daily24HourCycle
-                events={state.timelineEvents}
-                onAddEvent={handleAddTimelineEvent}
-                onDeleteEvent={handleDeleteTimelineEvent}
-                experimentStartDate={state.experimentStartDate}
-                onOpenTimer={() => handleSwitchTab('timer')}
-              />
-            )}
+          {activeTab === 'cycle' && (
+            <Daily24HourCycle
+              events={state.timelineEvents}
+              onAddEvent={handleAddTimelineEvent}
+              onDeleteEvent={handleDeleteTimelineEvent}
+              experimentStartDate={state.experimentStartDate}
+              onOpenTimer={() => handleSwitchTab('timer')}
+            />
+          )}
 
-            {activeTab === 'timer' && (
+          {activeTab === 'timer' && (
+            <div className="tva-panel" style={{ padding: '20px 16px', borderRadius: '20px' }}>
               <TemporalTimer
                 onSessionComplete={handleSessionComplete}
                 onTimerStart={() => setForcedState('idle')}
               />
-            )}
+            </div>
+          )}
 
-            {activeTab === 'vault' && (
-              <DataVault
-                events={state.timelineEvents}
-                onExportJSON={handleExportJSON}
-                onExportCSV={handleExportCSV}
-                experimentStartDate={state.experimentStartDate}
-              />
-            )}
-          </div>
-        </div>
+          {activeTab === 'vault' && (
+            <DataVault
+              events={state.timelineEvents}
+              onExportJSON={handleExportJSON}
+              onExportCSV={handleExportCSV}
+              experimentStartDate={state.experimentStartDate}
+            />
+          )}
+        </main>
       )}
+
+      {/* 4. FIXED MOBILE BOTTOM NAVIGATION BAR (THUMB-FRIENDLY) */}
+      <nav
+        style={{
+          position: 'fixed',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          zIndex: 30,
+          backgroundColor: 'rgba(18, 9, 2, 0.95)',
+          borderTop: '1.5px solid rgba(255, 136, 0, 0.5)',
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
+          display: 'flex',
+          justifyContent: 'space-around',
+          alignItems: 'center',
+          padding: '8px 6px calc(8px + env(safe-area-inset-bottom, 8px)) 6px',
+          maxWidth: '480px',
+          margin: '0 auto',
+          boxSizing: 'border-box',
+        }}
+      >
+        <button
+          onClick={() => handleSwitchTab('cycle')}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '3px',
+            fontSize: '10px',
+            fontWeight: 700,
+            textTransform: 'uppercase',
+            letterSpacing: '0.4px',
+            color: activeTab === 'cycle' ? '#ffffff' : 'rgba(255, 170, 43, 0.65)',
+            backgroundColor: activeTab === 'cycle' ? 'rgba(255, 106, 0, 0.3)' : 'transparent',
+            border: activeTab === 'cycle' ? '1px solid rgba(255, 170, 43, 0.6)' : '1px solid transparent',
+            borderRadius: '12px',
+            padding: '6px 10px',
+            cursor: 'pointer',
+            flex: 1,
+            maxWidth: '100px',
+          }}
+        >
+          <Clock size={16} color={activeTab === 'cycle' ? '#ffaa2b' : 'rgba(255, 170, 43, 0.65)'} />
+          <span>24h Cycle</span>
+        </button>
+
+        <button
+          onClick={() => handleSwitchTab('timer')}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '3px',
+            fontSize: '10px',
+            fontWeight: 700,
+            textTransform: 'uppercase',
+            letterSpacing: '0.4px',
+            color: activeTab === 'timer' ? '#ffffff' : 'rgba(255, 170, 43, 0.65)',
+            backgroundColor: activeTab === 'timer' ? 'rgba(255, 106, 0, 0.3)' : 'transparent',
+            border: activeTab === 'timer' ? '1px solid rgba(255, 170, 43, 0.6)' : '1px solid transparent',
+            borderRadius: '12px',
+            padding: '6px 10px',
+            cursor: 'pointer',
+            flex: 1,
+            maxWidth: '100px',
+          }}
+        >
+          <Timer size={16} color={activeTab === 'timer' ? '#ffaa2b' : 'rgba(255, 170, 43, 0.65)'} />
+          <span>Timer</span>
+        </button>
+
+        <button
+          onClick={() => handleSwitchTab('mascot')}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '3px',
+            fontSize: '10px',
+            fontWeight: 700,
+            textTransform: 'uppercase',
+            letterSpacing: '0.4px',
+            color: activeTab === 'mascot' ? '#ffffff' : 'rgba(255, 170, 43, 0.65)',
+            backgroundColor: activeTab === 'mascot' ? 'rgba(255, 106, 0, 0.3)' : 'transparent',
+            border: activeTab === 'mascot' ? '1px solid rgba(255, 170, 43, 0.6)' : '1px solid transparent',
+            borderRadius: '12px',
+            padding: '6px 10px',
+            cursor: 'pointer',
+            flex: 1,
+            maxWidth: '100px',
+          }}
+        >
+          <Sparkles size={16} color={activeTab === 'mascot' ? '#ffaa2b' : 'rgba(255, 170, 43, 0.65)'} />
+          <span>3D Mascot</span>
+        </button>
+
+        <button
+          onClick={() => handleSwitchTab('vault')}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '3px',
+            fontSize: '10px',
+            fontWeight: 700,
+            textTransform: 'uppercase',
+            letterSpacing: '0.4px',
+            color: activeTab === 'vault' ? '#ffffff' : 'rgba(255, 170, 43, 0.65)',
+            backgroundColor: activeTab === 'vault' ? 'rgba(255, 106, 0, 0.3)' : 'transparent',
+            border: activeTab === 'vault' ? '1px solid rgba(255, 170, 43, 0.6)' : '1px solid transparent',
+            borderRadius: '12px',
+            padding: '6px 10px',
+            cursor: 'pointer',
+            flex: 1,
+            maxWidth: '100px',
+          }}
+        >
+          <Database size={16} color={activeTab === 'vault' ? '#ffaa2b' : 'rgba(255, 170, 43, 0.65)'} />
+          <span>Vault</span>
+        </button>
+      </nav>
     </div>
   );
 }

@@ -15,11 +15,11 @@ const CATEGORY_CONFIG: Record<
   TimelineCategory,
   { label: string; color: string; bg: string; icon: typeof Flame }
 > = {
-  rest: { label: 'Rest & Sleep', color: '#c084fc', bg: 'rgba(192, 132, 252, 0.2)', icon: Moon },
-  deep_work: { label: 'Deep Work', color: '#ff6a00', bg: 'rgba(255, 106, 0, 0.2)', icon: Flame },
-  study: { label: 'Study & Skill', color: '#60a5fa', bg: 'rgba(96, 165, 250, 0.2)', icon: BookOpen },
-  health: { label: 'Health & Vitality', color: '#34d399', bg: 'rgba(52, 211, 153, 0.2)', icon: Dumbbell },
-  routine: { label: 'Routine & Living', color: '#cbd5e1', bg: 'rgba(203, 213, 225, 0.2)', icon: Coffee },
+  rest: { label: 'Rest & Sleep', color: '#c084fc', bg: 'rgba(192, 132, 252, 0.18)', icon: Moon },
+  deep_work: { label: 'Deep Work', color: '#ff6a00', bg: 'rgba(255, 106, 0, 0.18)', icon: Flame },
+  study: { label: 'Study & Skill', color: '#60a5fa', bg: 'rgba(96, 165, 250, 0.18)', icon: BookOpen },
+  health: { label: 'Health & Vitality', color: '#34d399', bg: 'rgba(52, 211, 153, 0.18)', icon: Dumbbell },
+  routine: { label: 'Routine & Living', color: '#cbd5e1', bg: 'rgba(203, 213, 225, 0.18)', icon: Coffee },
 };
 
 const DURATIONS = [15, 25, 45, 60, 90, 120, 240, 480];
@@ -137,35 +137,84 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
   };
 
   return (
-    <div className="w-full flex flex-col gap-3.5 text-orange-200">
+    <div
+      style={{
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '12px',
+        color: '#ffaa2b',
+        boxSizing: 'border-box',
+      }}
+    >
       {/* 1. 24-HOUR CYCLE DIAL & PROGRESS GAUGE */}
-      <div className="tva-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
-        <div className="flex items-center justify-between border-b border-orange-500/25 pb-3">
-          <div className="flex items-center gap-2">
-            <Clock size={16} className="text-orange-400" />
+      <div className="tva-panel" style={{ padding: '16px', borderRadius: '18px' }}>
+        {/* Header Row */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            borderBottom: '1px solid rgba(255, 106, 0, 0.25)',
+            paddingBottom: '10px',
+            marginBottom: '12px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Clock size={18} color="#ff6a00" />
             <div>
-              <h3 className="font-bold text-xs sm:text-sm tracking-wider uppercase text-orange-100 tva-glow-text">
+              <div
+                style={{
+                  fontSize: '14px',
+                  fontWeight: 700,
+                  letterSpacing: '0.5px',
+                  textTransform: 'uppercase',
+                  color: '#fff',
+                }}
+                className="tva-glow-text"
+              >
                 24-Hour Cycle Monitor
-              </h3>
-              <p className="text-[10px] text-orange-400/80 uppercase tracking-widest">
-                Day {dayNumber} of 30 • Total Cadence Tracking
-              </p>
+              </div>
+              <div style={{ fontSize: '11px', color: 'rgba(255, 170, 43, 0.8)', letterSpacing: '0.4px', textTransform: 'uppercase' }}>
+                Day {dayNumber} of 30 • Total Cadence
+              </div>
             </div>
           </div>
 
-          <div className="text-right">
-            <span className="font-mono text-base sm:text-lg font-bold text-orange-100">
-              {totalHours}h <span className="text-xs text-orange-400/70 font-normal">/ 24.0h</span>
-            </span>
-            <span className="block text-[10px] text-orange-300 font-bold">
+          <div style={{ textAlign: 'right' }}>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: '#fff', fontFamily: 'monospace' }}>
+              {totalHours}h <span style={{ fontSize: '12px', color: 'rgba(255, 170, 43, 0.7)', fontWeight: 400 }}>/ 24.0h</span>
+            </div>
+            <div
+              style={{
+                fontSize: '10px',
+                fontWeight: 700,
+                color: '#ffaa2b',
+                backgroundColor: 'rgba(255, 106, 0, 0.2)',
+                padding: '2px 6px',
+                borderRadius: '6px',
+                display: 'inline-block',
+                marginTop: '2px',
+              }}
+            >
               {percentComplete}% Accounted
-            </span>
+            </div>
           </div>
         </div>
 
         {/* Multi-segment 24-hour visual bar */}
-        <div className="flex flex-col gap-1.5 mt-1">
-          <div className="w-full bg-black/60 border border-orange-500/30 rounded-full h-3 overflow-hidden flex">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '12px' }}>
+          <div
+            style={{
+              width: '100%',
+              backgroundColor: 'rgba(0, 0, 0, 0.6)',
+              border: '1px solid rgba(255, 106, 0, 0.35)',
+              borderRadius: '999px',
+              height: '14px',
+              overflow: 'hidden',
+              display: 'flex',
+            }}
+          >
             {totalMinutes > 0 ? (
               <>
                 {categoryMinutes.rest > 0 && (
@@ -174,8 +223,9 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
                     style={{
                       width: `${(categoryMinutes.rest / targetMinutes) * 100}%`,
                       backgroundColor: '#c084fc',
+                      height: '100%',
+                      transition: 'width 0.3s ease',
                     }}
-                    className="h-full transition-all"
                   />
                 )}
                 {categoryMinutes.deep_work > 0 && (
@@ -184,8 +234,9 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
                     style={{
                       width: `${(categoryMinutes.deep_work / targetMinutes) * 100}%`,
                       backgroundColor: '#ff6a00',
+                      height: '100%',
+                      transition: 'width 0.3s ease',
                     }}
-                    className="h-full transition-all"
                   />
                 )}
                 {categoryMinutes.study > 0 && (
@@ -194,8 +245,9 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
                     style={{
                       width: `${(categoryMinutes.study / targetMinutes) * 100}%`,
                       backgroundColor: '#60a5fa',
+                      height: '100%',
+                      transition: 'width 0.3s ease',
                     }}
-                    className="h-full transition-all"
                   />
                 )}
                 {categoryMinutes.health > 0 && (
@@ -204,8 +256,9 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
                     style={{
                       width: `${(categoryMinutes.health / targetMinutes) * 100}%`,
                       backgroundColor: '#34d399',
+                      height: '100%',
+                      transition: 'width 0.3s ease',
                     }}
-                    className="h-full transition-all"
                   />
                 )}
                 {categoryMinutes.routine > 0 && (
@@ -214,27 +267,45 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
                     style={{
                       width: `${(categoryMinutes.routine / targetMinutes) * 100}%`,
                       backgroundColor: '#cbd5e1',
+                      height: '100%',
+                      transition: 'width 0.3s ease',
                     }}
-                    className="h-full transition-all"
                   />
                 )}
               </>
             ) : (
-              <div className="w-full h-full bg-orange-950/40" />
+              <div style={{ width: '100%', height: '100%', backgroundColor: 'rgba(255, 106, 0, 0.1)' }} />
             )}
           </div>
 
           {/* Subtitle / remaining */}
-          <div className="flex items-center justify-between text-[11px] text-orange-400/80">
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              fontSize: '11px',
+              color: 'rgba(255, 170, 43, 0.85)',
+            }}
+          >
             <span>
               {remainingMinutes > 0 ? `${remainingHours}h unlogged time remaining` : 'Full 24-hour cycle recorded!'}
             </span>
-            <span className="font-mono">{events.length} blocks committed</span>
+            <span style={{ fontFamily: 'monospace', color: '#ffd080' }}>
+              {events.length} {events.length === 1 ? 'block' : 'blocks'} committed
+            </span>
           </div>
         </div>
 
-        {/* Category Breakdown Chips */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 pt-1 text-center text-[10px]">
+        {/* Category Breakdown Chips (Mobile 5-column grid) */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(5, 1fr)',
+            gap: '6px',
+            textAlign: 'center',
+          }}
+        >
           {(Object.keys(CATEGORY_CONFIG) as TimelineCategory[]).map((catKey) => {
             const config = CATEGORY_CONFIG[catKey];
             const mins = categoryMinutes[catKey];
@@ -243,13 +314,33 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
             return (
               <div
                 key={catKey}
-                className="bg-black/40 border border-orange-500/20 rounded-xl p-1.5 flex flex-col items-center"
+                style={{
+                  backgroundColor: 'rgba(0, 0, 0, 0.45)',
+                  border: '1px solid rgba(255, 106, 0, 0.25)',
+                  borderRadius: '12px',
+                  padding: '6px 2px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                }}
               >
-                <div className="flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: config.color }} />
-                  <span className="text-orange-300/80 truncate">{config.label.split(' ')[0]}</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
+                  <span
+                    style={{
+                      width: '6px',
+                      height: '6px',
+                      borderRadius: '50%',
+                      backgroundColor: config.color,
+                      display: 'inline-block',
+                    }}
+                  />
+                  <span style={{ fontSize: '9px', color: 'rgba(255, 170, 43, 0.8)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {config.label.split(' ')[0]}
+                  </span>
                 </div>
-                <span className="font-mono font-bold text-orange-100 text-xs mt-0.5">{hrs}h</span>
+                <span style={{ fontFamily: 'monospace', fontWeight: 700, color: '#fff', fontSize: '11px', marginTop: '2px' }}>
+                  {hrs}h
+                </span>
               </div>
             );
           })}
@@ -257,73 +348,149 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
       </div>
 
       {/* 2. RAPID 1-TAP LOGGERS (SLEEP & DAILY HABITS) */}
-      <div className="tva-panel rounded-2xl p-4 flex flex-col gap-2.5">
-        <div className="flex items-center justify-between border-b border-orange-500/25 pb-2">
-          <div className="flex items-center gap-2">
-            <Sparkles size={14} className="text-orange-400" />
-            <h4 className="text-xs font-bold uppercase tracking-wider text-orange-100">
-              Instant 1-Tap Block Loggers
-            </h4>
+      <div className="tva-panel" style={{ padding: '16px', borderRadius: '18px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            borderBottom: '1px solid rgba(255, 106, 0, 0.25)',
+            paddingBottom: '8px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <Sparkles size={14} color="#ff6a00" />
+            <span style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.4px', color: '#fff' }}>
+              Instant 1-Tap Loggers
+            </span>
           </div>
-          <span className="text-[10px] text-orange-400/70">One tap commits to timeline</span>
+          <span style={{ fontSize: '10px', color: 'rgba(255, 170, 43, 0.7)' }}>One tap commits</span>
         </div>
 
         {/* Sleep Presets */}
-        <div className="flex flex-col gap-1">
-          <span className="text-[11px] text-purple-300 font-bold flex items-center gap-1.5">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          <div style={{ fontSize: '11px', color: '#d8b4fe', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
             <Moon size={12} />
             <span>Overnight Sleep (Log Morning After):</span>
-          </span>
-          <div className="grid grid-cols-3 gap-2">
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
             <button
               onClick={() => handleQuickSleep(7)}
-              className="tva-btn rounded-xl py-2 px-2 text-xs font-bold uppercase tracking-wide flex items-center justify-center gap-1 text-purple-200 border-purple-500/40"
+              className="tva-btn"
+              style={{
+                padding: '8px 4px',
+                borderRadius: '12px',
+                fontSize: '11px',
+                fontWeight: 700,
+                color: '#e9d5ff',
+                borderColor: 'rgba(192, 132, 252, 0.4)',
+              }}
             >
-              <span>🌙</span> 7h Sleep
+              🌙 7h Sleep
             </button>
             <button
               onClick={() => handleQuickSleep(7.5)}
-              className="tva-btn rounded-xl py-2 px-2 text-xs font-bold uppercase tracking-wide flex items-center justify-center gap-1 text-purple-200 border-purple-500/40"
+              className="tva-btn"
+              style={{
+                padding: '8px 4px',
+                borderRadius: '12px',
+                fontSize: '11px',
+                fontWeight: 700,
+                color: '#e9d5ff',
+                borderColor: 'rgba(192, 132, 252, 0.4)',
+              }}
             >
-              <span>🌙</span> 7.5h Sleep
+              🌙 7.5h Sleep
             </button>
             <button
               onClick={() => handleQuickSleep(8)}
-              className="tva-btn active rounded-xl py-2 px-2 text-xs font-bold uppercase tracking-wide flex items-center justify-center gap-1 text-white border-purple-400"
+              className="tva-btn active"
+              style={{
+                padding: '8px 4px',
+                borderRadius: '12px',
+                fontSize: '11px',
+                fontWeight: 700,
+                color: '#ffffff',
+                borderColor: '#c084fc',
+              }}
             >
-              <span>🌙</span> 8h Sleep
+              🌙 8h Sleep
             </button>
           </div>
         </div>
 
-        {/* Daytime Focus & Living Presets */}
-        <div className="flex flex-col gap-1 mt-1">
-          <span className="text-[11px] text-orange-400/90 font-bold">Daytime Sprints & Routines:</span>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+        {/* Daytime Focus & Living Presets (2x2 Grid) */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '2px' }}>
+          <div style={{ fontSize: '11px', color: '#ffd080', fontWeight: 700 }}>Daytime Sprints & Routines:</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
             <button
-              onClick={() => handleQuickBlock('Deep Coding & Building', 'deep_work', 45, 5)}
-              className="tva-btn rounded-xl p-2 text-xs font-bold uppercase tracking-tight flex items-center justify-center gap-1.5 text-orange-200"
+              onClick={() => handleQuickBlock('Deep Coding & Engineering', 'deep_work', 45, 5)}
+              className="tva-btn"
+              style={{
+                padding: '10px 8px',
+                borderRadius: '12px',
+                fontSize: '11px',
+                fontWeight: 700,
+                color: '#ffedd5',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+              }}
             >
-              <span>🔥</span> +45m Code
+              <span>🔥</span> +45m Deep Work
             </button>
 
             <button
-              onClick={() => handleQuickBlock('Technical Study & Reading', 'study', 30, 4)}
-              className="tva-btn rounded-xl p-2 text-xs font-bold uppercase tracking-tight flex items-center justify-center gap-1.5 text-blue-200"
+              onClick={() => handleQuickBlock('Technical Study & Research', 'study', 30, 4)}
+              className="tva-btn"
+              style={{
+                padding: '10px 8px',
+                borderRadius: '12px',
+                fontSize: '11px',
+                fontWeight: 700,
+                color: '#dbeafe',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+              }}
             >
               <span>📚</span> +30m Study
             </button>
 
             <button
               onClick={() => handleQuickBlock('Workout / Physical Energy', 'health', 45, 4)}
-              className="tva-btn rounded-xl p-2 text-xs font-bold uppercase tracking-tight flex items-center justify-center gap-1.5 text-green-200"
+              className="tva-btn"
+              style={{
+                padding: '10px 8px',
+                borderRadius: '12px',
+                fontSize: '11px',
+                fontWeight: 700,
+                color: '#d1fae5',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+              }}
             >
               <span>🏃</span> +45m Workout
             </button>
 
             <button
               onClick={() => handleQuickBlock('Meal & Living Routine', 'routine', 30, 3)}
-              className="tva-btn rounded-xl p-2 text-xs font-bold uppercase tracking-tight flex items-center justify-center gap-1.5 text-slate-200"
+              className="tva-btn"
+              style={{
+                padding: '10px 8px',
+                borderRadius: '12px',
+                fontSize: '11px',
+                fontWeight: 700,
+                color: '#f1f5f9',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+              }}
             >
               <span>⚙️</span> +30m Meal
             </button>
@@ -331,25 +498,52 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
         </div>
 
         {/* Action Bar: Custom Task or Open Chrono Timer */}
-        <div className="flex items-center justify-between pt-2 border-t border-orange-500/20 mt-1">
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingTop: '8px',
+            borderTop: '1px solid rgba(255, 106, 0, 0.2)',
+          }}
+        >
           <button
             onClick={() => {
               setIsFormOpen(!isFormOpen);
               sound.playDialClick(1300);
             }}
-            className="tva-btn rounded-xl px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-orange-200 flex items-center gap-1.5"
+            className="tva-btn"
+            style={{
+              padding: '8px 12px',
+              borderRadius: '12px',
+              fontSize: '11px',
+              fontWeight: 700,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+            }}
           >
             <Plus size={13} />
-            <span>{isFormOpen ? 'Close Custom' : 'Custom Task Entry...'}</span>
+            <span>{isFormOpen ? 'Close Custom' : 'Custom Block...'}</span>
           </button>
 
           {onOpenTimer && (
             <button
               onClick={onOpenTimer}
-              className="tva-btn active rounded-xl px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-white flex items-center gap-1.5"
+              className="tva-btn active"
+              style={{
+                padding: '8px 14px',
+                borderRadius: '12px',
+                fontSize: '11px',
+                fontWeight: 700,
+                color: '#ffffff',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+              }}
             >
               <Clock size={13} />
-              <span>Open Live Timer</span>
+              <span>Open Focus Timer</span>
             </button>
           )}
         </div>
@@ -358,19 +552,36 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
         {isFormOpen && (
           <form
             onSubmit={handleCustomSubmit}
-            className="mt-2 flex flex-col gap-2.5 pt-3 border-t border-orange-500/25 animate-in fade-in duration-150"
+            style={{
+              marginTop: '8px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
+              paddingTop: '12px',
+              borderTop: '1px solid rgba(255, 106, 0, 0.25)',
+            }}
           >
             <input
               type="text"
-              placeholder="Task name (e.g. System Design, Calculus, Walking the Dog)"
+              placeholder="Task name (e.g. System Design, Math Problem Set, Gym)"
               value={customTitle}
               onChange={(e) => setCustomTitle(e.target.value)}
               required
-              className="w-full bg-black/50 border border-orange-500/30 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-orange-100 placeholder-orange-500/40 focus:outline-none focus:border-orange-400 transition-colors"
+              style={{
+                width: '100%',
+                backgroundColor: 'rgba(0, 0, 0, 0.6)',
+                border: '1px solid rgba(255, 106, 0, 0.4)',
+                borderRadius: '12px',
+                padding: '10px 12px',
+                fontSize: '13px',
+                color: '#ffffff',
+                outline: 'none',
+                boxSizing: 'border-box',
+              }}
             />
 
             {/* Category selection */}
-            <div className="flex flex-wrap gap-1.5">
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
               {(Object.keys(CATEGORY_CONFIG) as TimelineCategory[]).map((cat) => {
                 const config = CATEGORY_CONFIG[cat];
                 const isSelected = customCategory === cat;
@@ -380,11 +591,16 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
                     key={cat}
                     type="button"
                     onClick={() => setCustomCategory(cat)}
-                    className={`px-3 py-1 rounded-lg text-xs font-medium tracking-wide transition-all ${
-                      isSelected
-                        ? 'bg-orange-500/30 border border-orange-400 text-orange-100 shadow-sm'
-                        : 'bg-black/30 border border-orange-500/20 text-orange-300/70 hover:text-orange-200'
-                    }`}
+                    style={{
+                      padding: '5px 10px',
+                      borderRadius: '8px',
+                      fontSize: '11px',
+                      fontWeight: 600,
+                      backgroundColor: isSelected ? 'rgba(255, 106, 0, 0.35)' : 'rgba(0, 0, 0, 0.4)',
+                      border: isSelected ? '1px solid #ff6a00' : '1px solid rgba(255, 106, 0, 0.2)',
+                      color: isSelected ? '#ffffff' : 'rgba(255, 170, 43, 0.75)',
+                      cursor: 'pointer',
+                    }}
                   >
                     {config.label}
                   </button>
@@ -393,19 +609,24 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
             </div>
 
             {/* Duration Selector */}
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-orange-400/80">Duration:</span>
-              <div className="flex flex-wrap gap-1">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '11px' }}>
+              <span style={{ color: 'rgba(255, 170, 43, 0.8)' }}>Duration:</span>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
                 {DURATIONS.map((d) => (
                   <button
                     key={d}
                     type="button"
                     onClick={() => setCustomDuration(d)}
-                    className={`px-2 py-0.5 rounded-lg text-xs font-mono transition-all ${
-                      customDuration === d
-                        ? 'bg-orange-500 text-white font-bold'
-                        : 'bg-black/30 border border-orange-500/20 text-orange-300/70'
-                    }`}
+                    style={{
+                      padding: '3px 8px',
+                      borderRadius: '8px',
+                      fontSize: '11px',
+                      fontFamily: 'monospace',
+                      backgroundColor: customDuration === d ? '#ff6a00' : 'rgba(0, 0, 0, 0.4)',
+                      border: customDuration === d ? '1px solid #ffaa2b' : '1px solid rgba(255, 106, 0, 0.2)',
+                      color: customDuration === d ? '#ffffff' : 'rgba(255, 170, 43, 0.7)',
+                      cursor: 'pointer',
+                    }}
                   >
                     {d >= 60 ? `${(d / 60).toFixed(0)}h` : `${d}m`}
                   </button>
@@ -414,19 +635,24 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
             </div>
 
             {/* Energy Level */}
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-orange-400/80">Energy Rating:</span>
-              <div className="flex gap-1">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '11px' }}>
+              <span style={{ color: 'rgba(255, 170, 43, 0.8)' }}>Energy Rating:</span>
+              <div style={{ display: 'flex', gap: '4px' }}>
                 {[1, 2, 3, 4, 5].map((lvl) => (
                   <button
                     key={lvl}
                     type="button"
                     onClick={() => setCustomEnergy(lvl)}
-                    className={`px-2 py-0.5 rounded-lg text-xs font-mono transition-all ${
-                      customEnergy >= lvl
-                        ? 'bg-orange-500/30 border border-orange-400 text-orange-100 font-bold'
-                        : 'bg-black/30 border border-orange-500/20 text-orange-400/50'
-                    }`}
+                    style={{
+                      padding: '3px 8px',
+                      borderRadius: '8px',
+                      fontSize: '11px',
+                      fontFamily: 'monospace',
+                      backgroundColor: customEnergy >= lvl ? 'rgba(255, 106, 0, 0.35)' : 'rgba(0, 0, 0, 0.4)',
+                      border: customEnergy >= lvl ? '1px solid #ff6a00' : '1px solid rgba(255, 106, 0, 0.2)',
+                      color: customEnergy >= lvl ? '#ffffff' : 'rgba(255, 170, 43, 0.4)',
+                      cursor: 'pointer',
+                    }}
                   >
                     ⚡{lvl}
                   </button>
@@ -440,14 +666,36 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
               placeholder="Notes / key output (optional)..."
               value={customNotes}
               onChange={(e) => setCustomNotes(e.target.value)}
-              className="w-full bg-black/50 border border-orange-500/30 rounded-xl px-3 py-1.5 text-xs text-orange-200 placeholder-orange-500/30 focus:outline-none focus:border-orange-400"
+              style={{
+                width: '100%',
+                backgroundColor: 'rgba(0, 0, 0, 0.6)',
+                border: '1px solid rgba(255, 106, 0, 0.3)',
+                borderRadius: '12px',
+                padding: '8px 12px',
+                fontSize: '12px',
+                color: '#ffaa2b',
+                outline: 'none',
+                boxSizing: 'border-box',
+              }}
             />
 
             <button
               type="submit"
-              className="tva-btn active rounded-xl py-2 px-4 flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white shadow-md mt-1"
+              className="tva-btn active"
+              style={{
+                padding: '10px',
+                borderRadius: '12px',
+                fontSize: '12px',
+                fontWeight: 700,
+                color: '#ffffff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '6px',
+                marginTop: '4px',
+              }}
             >
-              <CheckCircle2 size={13} />
+              <CheckCircle2 size={14} />
               <span>Commit Block to 24-Hour Cycle</span>
             </button>
           </form>
@@ -455,38 +703,62 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
       </div>
 
       {/* 3. TODAY'S CHRONOLOGICAL 24-HOUR FEED */}
-      <div className="tva-panel rounded-2xl p-4 flex flex-col gap-2">
-        <div className="flex items-center justify-between border-b border-orange-500/25 pb-2">
-          <div className="flex items-center gap-2">
-            <Calendar size={13} className="text-orange-400" />
-            <h4 className="text-xs font-bold uppercase tracking-wider text-orange-100">
+      <div className="tva-panel" style={{ padding: '16px', borderRadius: '18px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            borderBottom: '1px solid rgba(255, 106, 0, 0.25)',
+            paddingBottom: '8px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <Calendar size={14} color="#ff6a00" />
+            <span style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.4px', color: '#fff' }}>
               Today&apos;s Timeline Chronology
-            </h4>
+            </span>
           </div>
-          <span className="text-xs text-orange-300 font-mono font-bold">{totalHours}h / 24h</span>
+          <span style={{ fontSize: '12px', color: '#ffd080', fontFamily: 'monospace', fontWeight: 700 }}>
+            {totalHours}h / 24h
+          </span>
         </div>
 
         {events.length === 0 ? (
-          <div className="p-6 text-center text-xs text-orange-400/60 italic">
-            No activity blocks logged yet today. Tap <strong>7h/8h Sleep</strong> or log your first focus sprint above!
+          <div style={{ padding: '24px 12px', textAlign: 'center', fontSize: '12px', color: 'rgba(255, 170, 43, 0.6)', fontStyle: 'italic' }}>
+            No activity blocks logged yet today. Tap <strong>7h/8h Sleep</strong> above or start a focus session!
           </div>
         ) : (
-          <div className="flex flex-col gap-1.5 max-h-64 overflow-y-auto pr-1">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '280px', overflowY: 'auto' }}>
             {events.map((evt) => {
               const config = CATEGORY_CONFIG[evt.category] || CATEGORY_CONFIG.routine;
 
               return (
                 <div
                   key={evt.id}
-                  className="bg-black/30 border border-orange-500/20 rounded-xl p-2.5 flex items-center justify-between gap-3 hover:border-orange-500/40 transition-colors"
+                  style={{
+                    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+                    border: '1px solid rgba(255, 106, 0, 0.25)',
+                    borderRadius: '14px',
+                    padding: '10px 12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '10px',
+                  }}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
                     <span
-                      className="font-mono text-xs font-bold px-2 py-0.5 rounded-lg shrink-0 border"
                       style={{
+                        fontFamily: 'monospace',
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        padding: '4px 8px',
+                        borderRadius: '8px',
                         backgroundColor: config.bg,
                         color: config.color,
-                        borderColor: `${config.color}40`,
+                        border: `1px solid ${config.color}50`,
+                        flexShrink: 0,
                       }}
                     >
                       {evt.durationMinutes >= 60
@@ -494,15 +766,26 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
                         : `${evt.durationMinutes}m`}
                     </span>
 
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-orange-100 truncate">{evt.title}</p>
-                      <p className="text-[10px] text-orange-400/70 flex items-center gap-1.5 mt-0.5">
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div
+                        style={{
+                          fontSize: '13px',
+                          fontWeight: 700,
+                          color: '#ffffff',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {evt.title}
+                      </div>
+                      <div style={{ fontSize: '10px', color: 'rgba(255, 170, 43, 0.75)', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
                         <span>{evt.startTime} – {evt.endTime}</span>
                         <span>•</span>
-                        <span style={{ color: config.color }}>{config.label}</span>
+                        <span style={{ color: config.color, fontWeight: 600 }}>{config.label}</span>
                         <span>•</span>
                         <span>⚡{evt.energyRating}/5</span>
-                      </p>
+                      </div>
                     </div>
                   </div>
 
@@ -511,7 +794,13 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
                       onDeleteEvent(evt.id);
                       sound.playDialClick(900);
                     }}
-                    className="text-orange-400/40 hover:text-red-400 p-1.5 transition-colors"
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: 'rgba(255, 170, 43, 0.4)',
+                      padding: '6px',
+                      cursor: 'pointer',
+                    }}
                     title="Remove Event"
                   >
                     <Trash2 size={13} />
