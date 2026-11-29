@@ -375,6 +375,7 @@ export function App() {
             onToggleWindDown={handleToggleWindDown}
             onSelectLeadTime={handleSelectLeadTime}
             onAddGrace={handleAddGrace}
+            onOpenRhythmSheet={() => setIsRhythmSheetOpen(true)}
           />
 
           {/* Slide-Up Weekly Rhythm Sheet at bottom of screen */}

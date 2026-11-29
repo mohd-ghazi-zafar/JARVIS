@@ -29,17 +29,18 @@ export const WeeklyRhythmSheet: React.FC<WeeklyRhythmSheetProps> = ({
           position: 'fixed',
           bottom: '0',
           left: '50%',
-          transform: isOpen ? 'translate(-50%, 0)' : 'translate(-50%, calc(100% - 152px))',
+          transform: isOpen ? 'translate(-50%, 0)' : 'translate(-50%, 100%)',
           width: '100%',
           maxWidth: '440px',
           backgroundColor: 'var(--card-alabaster)',
           borderTopLeftRadius: '32px',
           borderTopRightRadius: '32px',
-          boxShadow: isOpen ? '0 -10px 40px rgba(25, 38, 30, 0.2)' : '0 -6px 30px rgba(35, 50, 40, 0.08)',
+          boxShadow: isOpen ? '0 -10px 40px rgba(25, 38, 30, 0.2)' : 'none',
           border: '1px solid var(--border-subtle)',
-          padding: '16px 24px 84px 24px',
-          transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-          zIndex: isOpen ? 105 : 40,
+          padding: '16px 24px 36px 24px',
+          transition: 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+          zIndex: 105,
+          pointerEvents: isOpen ? 'auto' : 'none',
         }}
       >
       {/* Grabber Handle & Header Trigger */}

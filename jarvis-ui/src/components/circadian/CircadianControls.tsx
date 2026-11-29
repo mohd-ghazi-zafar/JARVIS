@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Lock, Unlock, Plus } from 'lucide-react';
+import { Lock, Unlock, Plus, Sparkles, ChevronUp } from 'lucide-react';
 import type { CircadianSchedule } from '../../types';
 import { sound } from '../../utils/audio';
 
@@ -9,6 +9,7 @@ interface CircadianControlsProps {
   onToggleWindDown: () => void;
   onSelectLeadTime: (mins: 15 | 30 | 45) => void;
   onAddGrace: () => void;
+  onOpenRhythmSheet?: () => void;
 }
 
 export const CircadianControls: React.FC<CircadianControlsProps> = ({
@@ -17,6 +18,7 @@ export const CircadianControls: React.FC<CircadianControlsProps> = ({
   onToggleWindDown,
   onSelectLeadTime,
   onAddGrace,
+  onOpenRhythmSheet,
 }) => {
   const [showLeadOptions, setShowLeadOptions] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -208,6 +210,32 @@ export const CircadianControls: React.FC<CircadianControlsProps> = ({
           </div>
         </button>
       </div>
+
+      {/* Weekly Rhythm Insights Trigger */}
+      {onOpenRhythmSheet && (
+        <button
+          onClick={() => {
+            onOpenRhythmSheet();
+            sound.playDialClick(1300);
+          }}
+          className="pill-action"
+          style={{
+            width: '100%',
+            marginTop: '14px',
+            padding: '12px 18px',
+            borderRadius: '999px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Sparkles size={14} color="var(--accent-slate)" />
+            <span style={{ fontSize: '13px', fontWeight: 600 }}>Weekly Rhythm Insights</span>
+          </div>
+          <ChevronUp size={16} color="var(--text-muted)" />
+        </button>
+      )}
     </div>
   );
 };
