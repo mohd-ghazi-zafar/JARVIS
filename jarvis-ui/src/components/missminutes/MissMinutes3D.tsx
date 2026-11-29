@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import gsap from 'gsap';
 
-export type CharacterState = 'idle' | 'wave' | 'spin' | 'alert';
+export type CharacterState = 'idle' | 'wander' | 'wave' | 'spin' | 'alert';
 
 interface MissMinutes3DProps {
   onStateChange?: (state: CharacterState) => void;
@@ -19,6 +19,12 @@ const DIALOGUE_LINES: Record<string, string[]> = {
     '"Everything\'s running smooth on the Sacred Timeline!"',
     '"Just keepin\' an eye on the clock, sugar."',
     '"Tick-tock, Variant! Keep up that temporal focus!"',
+  ],
+  wander: [
+    '"Just floatin\' through the temporal continuum!"',
+    '"Checkin\' every branch of the Sacred Timeline!"',
+    '"Look at me wander, sugar! Timeless and free!"',
+    '"Don\'t mind me, Variant, just inspectin\' the clockwork!"',
   ],
   wave: [
     '"Hey y\'all! Welcome to the Time Variance Authority!"',
@@ -253,7 +259,56 @@ export function MissMinutes3D({
       gsap.to(bodyGroup.scale, { x: 1, y: 1, z: 1, duration: 0.35 });
       gsap.to(bodyGroup.rotation, { x: 0, y: 0, z: 0, duration: 0.4 });
 
-      if (state === 'idle') {
+      if (state === 'wander') {
+        applyAlertPalette(false);
+        setExpression('cheerful');
+        triggerSpeech('wander');
+
+        // Organic wandering loop across the 3D space
+        const wanderTl = gsap.timeline({ repeat: -1 });
+        wanderTl
+          .to(missMinutesGroup.position, {
+            x: 1.4,
+            y: 0.35,
+            z: 0.2,
+            duration: 4.8,
+            ease: 'sine.inOut',
+          })
+          .to(bodyGroup.rotation, { z: -0.1, duration: 2.4, ease: 'sine.inOut' }, 0)
+          .to(missMinutesGroup.position, {
+            x: -1.4,
+            y: -0.12,
+            z: -0.2,
+            duration: 5.6,
+            ease: 'sine.inOut',
+          })
+          .to(bodyGroup.rotation, { z: 0.1, duration: 2.8, ease: 'sine.inOut' }, 4.8)
+          .to(missMinutesGroup.position, {
+            x: 0,
+            y: 0.18,
+            z: 0,
+            duration: 4.2,
+            ease: 'sine.inOut',
+          })
+          .to(bodyGroup.rotation, { z: 0, duration: 2.1, ease: 'sine.inOut' }, 10.4);
+        activeTimelinesRef.current.push(wanderTl);
+
+        // Swimming/floating arm motion
+        const swimArmsTl = gsap.timeline({ repeat: -1, yoyo: true });
+        swimArmsTl
+          .to(leftArmPivot.rotation, { z: -0.65, x: 0.35, duration: 1.8, ease: 'sine.inOut' }, 0)
+          .to(leftForearmPivot.rotation, { z: 0.55, duration: 1.8, ease: 'sine.inOut' }, 0)
+          .to(rightArmPivot.rotation, { z: 0.65, x: -0.35, duration: 1.8, ease: 'sine.inOut' }, 0)
+          .to(rightForearmPivot.rotation, { z: -0.55, duration: 1.8, ease: 'sine.inOut' }, 0);
+        activeTimelinesRef.current.push(swimArmsTl);
+
+        // Gentle kicking legs
+        const swimLegsTl = gsap.timeline({ repeat: -1, yoyo: true });
+        swimLegsTl
+          .to(leftLegPivot.rotation, { x: 0.28, z: -0.12, duration: 1.1, ease: 'sine.inOut' }, 0)
+          .to(rightLegPivot.rotation, { x: -0.28, z: 0.12, duration: 1.1, ease: 'sine.inOut' }, 0);
+        activeTimelinesRef.current.push(swimLegsTl);
+      } else if (state === 'idle') {
         applyAlertPalette(false);
         setExpression('grin');
         triggerSpeech('idle');
@@ -1362,49 +1417,60 @@ export function MissMinutes3D({
                 Mode:{' '}
                 {currentState === 'idle'
                   ? 'Idle Float'
-                  : currentState === 'wave'
-                    ? 'Cheerful Wave'
-                    : currentState === 'spin'
-                      ? 'Spin & Bow'
-                      : 'TVA Alert / Glitch'}
+                  : currentState === 'wander'
+                    ? 'Zero-G Wander'
+                    : currentState === 'wave'
+                      ? 'Cheerful Wave'
+                      : currentState === 'spin'
+                        ? 'Spin & Bow'
+                        : 'TVA Alert / Glitch'}
               </span>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 sm:gap-2">
               <button
                 id="btn-idle"
                 onClick={() => setCharacterState('idle')}
-                className={`tva-btn rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 ${
+                className={`tva-btn rounded-xl py-2 px-2 sm:px-3 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 ${
                   currentState === 'idle' ? 'active' : ''
                 }`}
               >
-                <span>✦</span> Idle Float
+                <span>✦</span> Float
+              </button>
+              <button
+                id="btn-wander"
+                onClick={() => setCharacterState('wander')}
+                className={`tva-btn rounded-xl py-2 px-2 sm:px-3 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 ${
+                  currentState === 'wander' ? 'active' : ''
+                }`}
+              >
+                <span>🚀</span> Wander
               </button>
               <button
                 id="btn-wave"
                 onClick={() => setCharacterState('wave')}
-                className={`tva-btn rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 ${
+                className={`tva-btn rounded-xl py-2 px-2 sm:px-3 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 ${
                   currentState === 'wave' ? 'active' : ''
                 }`}
               >
-                <span>👋</span> Cheerful Wave
+                <span>👋</span> Wave
               </button>
               <button
                 id="btn-spin"
                 onClick={() => setCharacterState('spin')}
-                className={`tva-btn rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 ${
+                className={`tva-btn rounded-xl py-2 px-2 sm:px-3 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 ${
                   currentState === 'spin' ? 'active' : ''
                 }`}
               >
-                <span>↻</span> Spin & Bow
+                <span>↻</span> Spin
               </button>
               <button
                 id="btn-alert"
                 onClick={() => setCharacterState('alert')}
-                className={`tva-btn btn-alert rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 ${
+                className={`tva-btn btn-alert rounded-xl py-2 px-2 sm:px-3 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 ${
                   currentState === 'alert' ? 'active' : ''
                 }`}
               >
-                <span>⚠</span> TVA Alert
+                <span>⚠</span> Alert
               </button>
             </div>
           </div>
