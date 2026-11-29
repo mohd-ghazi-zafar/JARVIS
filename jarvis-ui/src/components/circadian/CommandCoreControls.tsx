@@ -52,25 +52,124 @@ export const CommandCoreControls: React.FC<CommandCoreControlsProps> = ({
     sound.playDialClick(1300);
   };
 
-  return (
-    <div style={{ width: '100%', marginTop: '18px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-      {/* 1. Focus Duration Segmented Bar */}
+  // 1. ZEN MODE (Active Session): Single calm status bar, zero configuration clutter
+  if (isSessionActive) {
+    return (
       <div
         style={{
+          width: '100%',
+          marginTop: '16px',
+          backgroundColor: 'var(--card-alabaster)',
+          borderRadius: '999px',
+          padding: '8px 16px',
+          border: '1px solid var(--border-subtle)',
+          boxShadow: 'var(--shadow-card)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          backgroundColor: 'var(--card-alabaster)',
-          borderRadius: '999px',
-          padding: '4px',
-          border: '1px solid var(--border-subtle)',
-          boxShadow: 'var(--shadow-card)',
+          fontSize: '11px',
         }}
       >
-        <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', paddingLeft: '14px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
-          Block Length
-        </div>
-        <div style={{ display: 'flex', gap: '4px' }}>
+        {/* Shield Toggle */}
+        <button
+          onClick={() => {
+            onToggleShield();
+            sound.playDialClick(isShieldActive ? 1100 : 1500);
+          }}
+          style={{
+            background: 'none',
+            border: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px',
+            cursor: 'pointer',
+            fontSize: '11px',
+            fontWeight: 600,
+            color: isShieldActive ? 'var(--accent-slate-dark)' : 'var(--text-secondary)',
+          }}
+        >
+          {isShieldActive ? <ShieldCheck size={14} color="var(--accent-slate)" /> : <Shield size={14} />}
+          <span>{isShieldActive ? 'Shield Intercepting' : 'Shield Standby'}</span>
+        </button>
+
+        <span style={{ color: 'rgba(92, 114, 102, 0.25)' }}>•</span>
+
+        {/* Bedtime Lock Status */}
+        <button
+          onClick={onToggleLock}
+          style={{
+            background: 'none',
+            border: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '5px',
+            cursor: 'pointer',
+            fontSize: '11px',
+            fontWeight: 600,
+            color: schedule.isLocked ? 'var(--accent-slate-dark)' : 'var(--text-secondary)',
+          }}
+        >
+          {schedule.isLocked ? <Lock size={12} color="var(--accent-slate)" /> : <Unlock size={12} />}
+          <span>{schedule.isLocked ? 'Bedtime Locked' : 'Bedtime Unlocked'}</span>
+        </button>
+
+        <span style={{ color: 'rgba(92, 114, 102, 0.25)' }}>•</span>
+
+        {/* Grace Extension */}
+        <button
+          onClick={onAddGrace}
+          disabled={schedule.isLocked && graceSecondsLeft > 0}
+          style={{
+            background: 'none',
+            border: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px',
+            cursor: 'pointer',
+            fontSize: '11px',
+            fontWeight: 600,
+            color: graceSecondsLeft > 0 ? 'var(--accent-slate-dark)' : 'var(--text-secondary)',
+          }}
+        >
+          <span>{graceSecondsLeft > 0 ? `Grace: ${graceCountdown}` : '+15m Grace'}</span>
+          <Plus size={11} color="var(--accent-slate)" />
+        </button>
+      </div>
+    );
+  }
+
+  // 2. IDLE MODE: Unified, sleek minimalist control panel (No stacked box clutter)
+  return (
+    <div
+      style={{
+        width: '100%',
+        marginTop: '16px',
+        backgroundColor: 'var(--card-alabaster)',
+        borderRadius: '20px',
+        padding: '10px 14px',
+        border: '1px solid var(--border-subtle)',
+        boxShadow: 'var(--shadow-card)',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '8px',
+      }}
+    >
+      {/* Row 1: Duration Selector */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <span
+          style={{
+            fontSize: '10px',
+            fontWeight: 700,
+            color: 'var(--text-muted)',
+            textTransform: 'uppercase',
+            letterSpacing: '0.6px',
+            paddingLeft: '4px',
+          }}
+        >
+          Duration
+        </span>
+
+        <div style={{ display: 'flex', gap: '3px', backgroundColor: 'rgba(202, 214, 205, 0.35)', padding: '2px', borderRadius: '999px' }}>
           {durations.map((d) => {
             const isSelected = selectedDuration === d;
             return (
@@ -80,19 +179,17 @@ export const CommandCoreControls: React.FC<CommandCoreControlsProps> = ({
                   onSelectDuration(d);
                   sound.playDialClick(1150 + d * 5);
                 }}
-                disabled={isSessionActive}
                 className="numeral"
                 style={{
-                  padding: '7px 14px',
+                  padding: '5px 12px',
                   borderRadius: '999px',
                   border: 'none',
                   backgroundColor: isSelected ? 'var(--accent-slate)' : 'transparent',
                   color: isSelected ? '#FFFFFF' : 'var(--text-secondary)',
-                  fontSize: '12px',
-                  fontWeight: isSelected ? 700 : 600,
-                  cursor: isSessionActive ? 'default' : 'pointer',
-                  transition: 'all 0.18s cubic-bezier(0.16, 1, 0.3, 1)',
-                  opacity: isSessionActive && !isSelected ? 0.4 : 1,
+                  fontSize: '11px',
+                  fontWeight: isSelected ? 700 : 500,
+                  cursor: 'pointer',
+                  transition: 'all 0.15s ease',
                 }}
               >
                 {d}m
@@ -102,75 +199,65 @@ export const CommandCoreControls: React.FC<CommandCoreControlsProps> = ({
         </div>
       </div>
 
-      {/* 2. Primary 2-Card Execution Bar */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-        {/* Bedtime Lock Enforcer */}
+      {/* Row 2: Subtle Hairline Divider & Secondary Controls */}
+      <div
+        style={{
+          borderTop: '1px solid rgba(92, 114, 102, 0.1)',
+          paddingTop: '8px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          fontSize: '11px',
+        }}
+      >
+        {/* Bedtime Lock Toggle */}
         <button
           onClick={onToggleLock}
           style={{
-            backgroundColor: schedule.isLocked ? 'var(--accent-slate-dark)' : 'var(--card-alabaster)',
-            color: schedule.isLocked ? 'var(--white)' : 'var(--text-primary)',
-            border: schedule.isLocked ? 'none' : '1px solid var(--border-subtle)',
-            borderRadius: '999px',
-            padding: '12px 16px',
-            fontSize: '12px',
-            fontWeight: 600,
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            cursor: 'pointer',
-            boxShadow: 'var(--shadow-card)',
-            transition: 'all 0.18s ease',
+            gap: '5px',
+            fontSize: '11px',
+            fontWeight: 600,
+            color: schedule.isLocked ? 'var(--accent-slate-dark)' : 'var(--text-secondary)',
+            padding: '2px 4px',
           }}
         >
-          {schedule.isLocked ? <Lock size={14} /> : <Unlock size={14} color="var(--accent-slate)" />}
-          <span>{schedule.isLocked ? 'Bedtime Locked' : 'Bedtime Unlocked'}</span>
+          {schedule.isLocked ? <Lock size={12} color="var(--accent-slate)" /> : <Unlock size={12} />}
+          <span>{schedule.isLocked ? 'Locked' : 'Unlocked'}</span>
         </button>
 
-        {/* Distraction Shield Toggle */}
+        <span style={{ color: 'rgba(92, 114, 102, 0.2)' }}>•</span>
+
+        {/* Shield Toggle */}
         <button
           onClick={() => {
             onToggleShield();
             sound.playDialClick(isShieldActive ? 1100 : 1500);
           }}
           style={{
-            backgroundColor: isShieldActive ? 'rgba(92, 114, 102, 0.18)' : 'var(--card-alabaster)',
-            border: isShieldActive ? '1.5px solid var(--accent-slate)' : '1px solid var(--border-subtle)',
-            borderRadius: '999px',
-            padding: '12px 16px',
-            fontSize: '12px',
-            fontWeight: 600,
-            color: isShieldActive ? 'var(--accent-slate-dark)' : 'var(--text-secondary)',
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            boxShadow: 'var(--shadow-card)',
-            cursor: 'pointer',
-            transition: 'all 0.18s ease',
+            gap: '5px',
+            fontSize: '11px',
+            fontWeight: 600,
+            color: isShieldActive ? 'var(--accent-slate-dark)' : 'var(--text-secondary)',
+            padding: '2px 4px',
           }}
         >
-          {isShieldActive ? <ShieldCheck size={15} color="var(--accent-slate-dark)" /> : <Shield size={15} />}
-          <span>{isShieldActive ? 'Shield Intercepting' : 'Shield Standby'}</span>
+          {isShieldActive ? <ShieldCheck size={13} color="var(--accent-slate)" /> : <Shield size={13} />}
+          <span>{isShieldActive ? 'Shield On' : 'Shield Off'}</span>
         </button>
-      </div>
 
-      {/* 3. Quiet Secondary Schedule Strip */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '6px 12px',
-          backgroundColor: 'rgba(244, 241, 234, 0.65)',
-          borderRadius: '999px',
-          border: '1px solid var(--border-subtle)',
-          fontSize: '11px',
-          color: 'var(--text-secondary)',
-        }}
-      >
-        {/* Wind-Down Lead Cycle */}
+        <span style={{ color: 'rgba(92, 114, 102, 0.2)' }}>•</span>
+
+        {/* Wind-Down Lead */}
         <button
           onClick={handleCycleLeadTime}
           style={{
@@ -182,46 +269,20 @@ export const CommandCoreControls: React.FC<CommandCoreControlsProps> = ({
             color: 'var(--text-secondary)',
             display: 'flex',
             alignItems: 'center',
-            gap: '4px',
-            padding: '4px 6px',
+            gap: '3px',
+            padding: '2px 4px',
           }}
           title="Click to cycle lead time (15m/30m/45m)"
         >
-          <span style={{ color: 'var(--text-muted)' }}>Wind-Down:</span>
+          <span style={{ color: 'var(--text-muted)' }}>Wind-Down</span>
           <span className="numeral" style={{ fontWeight: 700, color: 'var(--accent-slate-dark)' }}>
             {schedule.windDownLeadMinutes}m
           </span>
         </button>
 
-        <span style={{ color: 'rgba(92, 114, 102, 0.25)' }}>•</span>
+        <span style={{ color: 'rgba(92, 114, 102, 0.2)' }}>•</span>
 
-        {/* Grace Trigger */}
-        <button
-          onClick={onAddGrace}
-          disabled={schedule.isLocked && graceSecondsLeft > 0}
-          style={{
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            fontSize: '11px',
-            fontWeight: 600,
-            color: graceSecondsLeft > 0 ? 'var(--accent-slate-dark)' : 'var(--text-secondary)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '4px',
-            padding: '4px 6px',
-          }}
-        >
-          <span style={{ color: 'var(--text-muted)' }}>Grace:</span>
-          <span className="numeral" style={{ fontWeight: 700 }}>
-            {graceSecondsLeft > 0 ? graceCountdown : '+15m'}
-          </span>
-          <Plus size={11} color="var(--accent-slate)" />
-        </button>
-
-        <span style={{ color: 'rgba(92, 114, 102, 0.25)' }}>•</span>
-
-        {/* Weekly Rhythm Sheet Trigger */}
+        {/* Rhythm Sheet Trigger */}
         <button
           onClick={onOpenRhythmSheet}
           style={{
@@ -233,8 +294,8 @@ export const CommandCoreControls: React.FC<CommandCoreControlsProps> = ({
             color: 'var(--accent-slate-dark)',
             display: 'flex',
             alignItems: 'center',
-            gap: '4px',
-            padding: '4px 6px',
+            gap: '3px',
+            padding: '2px 4px',
           }}
         >
           <Sparkles size={11} color="var(--accent-slate)" />
