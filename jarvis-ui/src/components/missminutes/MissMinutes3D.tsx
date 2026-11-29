@@ -7,6 +7,10 @@ export type CharacterState = 'idle' | 'wave' | 'spin' | 'alert';
 
 interface MissMinutes3DProps {
   onStateChange?: (state: CharacterState) => void;
+  hideControlDeck?: boolean;
+  hideHeader?: boolean;
+  forcedState?: CharacterState;
+  forcedSpeech?: string;
 }
 
 const DIALOGUE_LINES: Record<string, string[]> = {
@@ -41,7 +45,13 @@ const DIALOGUE_LINES: Record<string, string[]> = {
   ],
 };
 
-export function MissMinutes3D({ onStateChange }: MissMinutes3DProps = {}) {
+export function MissMinutes3D({
+  onStateChange,
+  hideControlDeck = false,
+  hideHeader = false,
+  forcedState,
+  forcedSpeech,
+}: MissMinutes3DProps = {}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const speechBubbleRef = useRef<HTMLDivElement>(null);
 
@@ -417,6 +427,37 @@ export function MissMinutes3D({ onStateChange }: MissMinutes3DProps = {}) {
     setCharacterStateRef.current = setCharacterState;
     triggerPokeReactionRef.current = triggerPokeReaction;
   }, [setCharacterState, triggerPokeReaction]);
+
+  useEffect(() => {
+    if (forcedState) {
+      setCharacterStateRef.current?.(forcedState);
+    }
+  }, [forcedState]);
+
+  useEffect(() => {
+    if (forcedSpeech && speechBubbleRef.current) {
+      setSpeechText(forcedSpeech);
+      const bubble = speechBubbleRef.current;
+      gsap.killTweensOf(bubble);
+      gsap.to(bubble, {
+        opacity: 1,
+        scale: 1,
+        y: 0,
+        duration: 0.35,
+        ease: 'back.out(1.7)',
+      });
+      if (speechTimeoutRef.current) clearTimeout(speechTimeoutRef.current);
+      speechTimeoutRef.current = setTimeout(() => {
+        gsap.to(bubble, {
+          opacity: 0,
+          scale: 0.92,
+          y: -6,
+          duration: 0.3,
+          ease: 'power2.in',
+        });
+      }, 3600);
+    }
+  }, [forcedSpeech]);
 
   // Three.js Scene Setup & Lifecycle
   useEffect(() => {
@@ -1246,52 +1287,54 @@ export function MissMinutes3D({ onStateChange }: MissMinutes3DProps = {}) {
       <div className="crt-overlay fixed inset-0 pointer-events-none z-[5]" />
 
       {/* Top Header HUD */}
-      <header className="fixed top-0 left-0 right-0 z-10 p-3 sm:p-5 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-        <div className="tva-panel rounded-xl px-4 py-2.5 flex items-center gap-3 pointer-events-auto">
-          <div className="w-8 h-8 rounded-lg border border-orange-400/60 bg-orange-500/20 flex items-center justify-center font-bold text-orange-300 text-sm tracking-tighter shadow-inner">
-            TVA
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="font-bold text-sm sm:text-base tracking-wider text-orange-200 tva-glow-text uppercase">
-                Miss Minutes // Unit 01
-              </h1>
-              <span
-                id="status-dot"
-                className={`w-2 h-2 rounded-full ${
-                  isAlertMode ? 'bg-red-500 animate-ping' : 'bg-orange-400 animate-ping'
-                }`}
-              />
+      {!hideHeader && (
+        <header className="fixed top-0 left-0 right-0 z-10 p-3 sm:p-5 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <div className="tva-panel rounded-xl px-4 py-2.5 flex items-center gap-3 pointer-events-auto">
+            <div className="w-8 h-8 rounded-lg border border-orange-400/60 bg-orange-500/20 flex items-center justify-center font-bold text-orange-300 text-sm tracking-tighter shadow-inner">
+              TVA
             </div>
-            <p
-              id="status-subtitle"
-              className="text-[11px] sm:text-xs text-orange-400/80 tracking-widest uppercase"
-            >
-              {isAlertMode
-                ? 'NEXUS EVENT DETECTED • PRUNE PROTOCOL'
-                : 'Sacred Timeline Monitor • Online'}
-            </p>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="font-bold text-sm sm:text-base tracking-wider text-orange-200 tva-glow-text uppercase">
+                  Miss Minutes // Unit 01
+                </h1>
+                <span
+                  id="status-dot"
+                  className={`w-2 h-2 rounded-full ${
+                    isAlertMode ? 'bg-red-500 animate-ping' : 'bg-orange-400 animate-ping'
+                  }`}
+                />
+              </div>
+              <p
+                id="status-subtitle"
+                className="text-[11px] sm:text-xs text-orange-400/80 tracking-widest uppercase"
+              >
+                {isAlertMode
+                  ? 'NEXUS EVENT DETECTED • PRUNE PROTOCOL'
+                  : 'Sacred Timeline Monitor • Online'}
+              </p>
+            </div>
           </div>
-        </div>
 
-        {/* Telemetry / Interaction Hints */}
-        <div className="tva-panel rounded-xl px-3.5 py-2 hidden md:flex items-center gap-4 text-xs pointer-events-auto">
-          <div>
-            <span className="text-orange-500/80 block text-[10px]">TIMELINE VARIANCE</span>
-            <span
-              id="variance-readout"
-              className={`font-bold ${isAlertMode ? 'text-red-400' : 'text-orange-200'}`}
-            >
-              {varianceText}
-            </span>
+          {/* Telemetry / Interaction Hints */}
+          <div className="tva-panel rounded-xl px-3.5 py-2 hidden md:flex items-center gap-4 text-xs pointer-events-auto">
+            <div>
+              <span className="text-orange-500/80 block text-[10px]">TIMELINE VARIANCE</span>
+              <span
+                id="variance-readout"
+                className={`font-bold ${isAlertMode ? 'text-red-400' : 'text-orange-200'}`}
+              >
+                {varianceText}
+              </span>
+            </div>
+            <div className="h-6 w-[1px] bg-orange-500/30" />
+            <div>
+              <span className="text-orange-500/80 block text-[10px]">INTERACTION</span>
+              <span className="text-orange-200">DRAG TO ORBIT • CLICK TO POKE</span>
+            </div>
           </div>
-          <div className="h-6 w-[1px] bg-orange-500/30" />
-          <div>
-            <span className="text-orange-500/80 block text-[10px]">INTERACTION</span>
-            <span className="text-orange-200">DRAG TO ORBIT • CLICK TO POKE</span>
-          </div>
-        </div>
-      </header>
+        </header>
+      )}
 
       {/* Floating Dialogue Bubble */}
       <div
@@ -1310,61 +1353,63 @@ export function MissMinutes3D({ onStateChange }: MissMinutes3DProps = {}) {
       </div>
 
       {/* Bottom Control Deck */}
-      <footer className="fixed bottom-0 left-0 right-0 z-10 p-3 sm:p-5 flex flex-col items-center pointer-events-none">
-        <div className="tva-panel rounded-2xl p-2.5 sm:p-3 w-full max-w-2xl pointer-events-auto">
-          <div className="flex items-center justify-between px-1 pb-2 mb-2 border-b border-orange-500/25 text-[10px] sm:text-xs text-orange-400/80 uppercase tracking-widest">
-            <span>Temporal Behavior Matrix</span>
-            <span id="active-mode-label" className="text-orange-200">
-              Mode:{' '}
-              {currentState === 'idle'
-                ? 'Idle Float'
-                : currentState === 'wave'
-                  ? 'Cheerful Wave'
-                  : currentState === 'spin'
-                    ? 'Spin & Bow'
-                    : 'TVA Alert / Glitch'}
-            </span>
+      {!hideControlDeck && (
+        <footer className="fixed bottom-0 left-0 right-0 z-10 p-3 sm:p-5 flex flex-col items-center pointer-events-none">
+          <div className="tva-panel rounded-2xl p-2.5 sm:p-3 w-full max-w-2xl pointer-events-auto">
+            <div className="flex items-center justify-between px-1 pb-2 mb-2 border-b border-orange-500/25 text-[10px] sm:text-xs text-orange-400/80 uppercase tracking-widest">
+              <span>Temporal Behavior Matrix</span>
+              <span id="active-mode-label" className="text-orange-200">
+                Mode:{' '}
+                {currentState === 'idle'
+                  ? 'Idle Float'
+                  : currentState === 'wave'
+                    ? 'Cheerful Wave'
+                    : currentState === 'spin'
+                      ? 'Spin & Bow'
+                      : 'TVA Alert / Glitch'}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button
+                id="btn-idle"
+                onClick={() => setCharacterState('idle')}
+                className={`tva-btn rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 ${
+                  currentState === 'idle' ? 'active' : ''
+                }`}
+              >
+                <span>✦</span> Idle Float
+              </button>
+              <button
+                id="btn-wave"
+                onClick={() => setCharacterState('wave')}
+                className={`tva-btn rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 ${
+                  currentState === 'wave' ? 'active' : ''
+                }`}
+              >
+                <span>👋</span> Cheerful Wave
+              </button>
+              <button
+                id="btn-spin"
+                onClick={() => setCharacterState('spin')}
+                className={`tva-btn rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 ${
+                  currentState === 'spin' ? 'active' : ''
+                }`}
+              >
+                <span>↻</span> Spin & Bow
+              </button>
+              <button
+                id="btn-alert"
+                onClick={() => setCharacterState('alert')}
+                className={`tva-btn btn-alert rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 ${
+                  currentState === 'alert' ? 'active' : ''
+                }`}
+              >
+                <span>⚠</span> TVA Alert
+              </button>
+            </div>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <button
-              id="btn-idle"
-              onClick={() => setCharacterState('idle')}
-              className={`tva-btn rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 ${
-                currentState === 'idle' ? 'active' : ''
-              }`}
-            >
-              <span>✦</span> Idle Float
-            </button>
-            <button
-              id="btn-wave"
-              onClick={() => setCharacterState('wave')}
-              className={`tva-btn rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 ${
-                currentState === 'wave' ? 'active' : ''
-              }`}
-            >
-              <span>👋</span> Cheerful Wave
-            </button>
-            <button
-              id="btn-spin"
-              onClick={() => setCharacterState('spin')}
-              className={`tva-btn rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 ${
-                currentState === 'spin' ? 'active' : ''
-              }`}
-            >
-              <span>↻</span> Spin & Bow
-            </button>
-            <button
-              id="btn-alert"
-              onClick={() => setCharacterState('alert')}
-              className={`tva-btn btn-alert rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 ${
-                currentState === 'alert' ? 'active' : ''
-              }`}
-            >
-              <span>⚠</span> TVA Alert
-            </button>
-          </div>
-        </div>
-      </footer>
+        </footer>
+      )}
     </div>
   );
 }
