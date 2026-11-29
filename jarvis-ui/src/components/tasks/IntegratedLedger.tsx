@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Play, Pause, Check, MoreVertical, Flame, CheckCircle2, Shield } from 'lucide-react';
+import { Plus, Play, Pause, Check, MoreVertical } from 'lucide-react';
 import type { TaskItem } from '../../types';
 import { sound } from '../../utils/audio';
 
@@ -26,14 +26,11 @@ export const IntegratedLedger: React.FC<IntegratedLedgerProps> = ({
 }) => {
   const pendingCount = tasks.filter((t) => !t.completed).length;
 
-  const getPriorityBadge = (priority: TaskItem['priority']) => {
+  const getPriorityLabel = (priority: TaskItem['priority']) => {
     switch (priority) {
-      case 'deep_focus':
-        return { label: 'Deep Focus', icon: <Flame size={11} />, bg: 'rgba(92, 114, 102, 0.15)', color: '#3A4D42' };
-      case 'quick_win':
-        return { label: 'Quick Win', icon: <CheckCircle2 size={11} />, bg: 'rgba(120, 149, 132, 0.15)', color: '#445E50' };
-      case 'backburner':
-        return { label: 'Backburner', icon: <Shield size={11} />, bg: 'rgba(143, 164, 152, 0.15)', color: '#52665B' };
+      case 'deep_focus': return 'Deep Focus';
+      case 'quick_win': return 'Quick Win';
+      case 'backburner': return 'Backburner';
     }
   };
 
@@ -50,11 +47,11 @@ export const IntegratedLedger: React.FC<IntegratedLedgerProps> = ({
         }}
       >
         <div>
-          <h2 style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-primary)' }}>
+          <h2 style={{ fontSize: '12px', fontWeight: 700, color: 'var(--accent-slate-dark)', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
             Directives Ledger
           </h2>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-            {pendingCount} Active Directives • Circadian Prioritized
+          <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '1px' }}>
+            {pendingCount} Active • Circadian Prioritized
           </div>
         </div>
 
@@ -64,17 +61,16 @@ export const IntegratedLedger: React.FC<IntegratedLedgerProps> = ({
             sound.playDialClick(1400);
           }}
           className="pill-action"
-          style={{ padding: '7px 12px', fontSize: '12px' }}
+          style={{ padding: '6px 14px', fontSize: '12px', borderRadius: '999px' }}
         >
           <Plus size={13} />
-          <span>Log Directive</span>
+          <span>New Directive</span>
         </button>
       </div>
 
       {/* Task Cards List */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
         {tasks.map((task) => {
-          const badge = getPriorityBadge(task.priority);
           const isTaskActiveFocus = isSessionActive && activeTaskId === task.id;
 
           return (
@@ -82,13 +78,14 @@ export const IntegratedLedger: React.FC<IntegratedLedgerProps> = ({
               key={task.id}
               className="card-alabaster"
               style={{
-                padding: '14px 16px',
+                padding: '12px 14px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                opacity: task.completed ? 0.6 : 1,
+                opacity: task.completed ? 0.5 : 1,
                 border: isTaskActiveFocus ? '1.5px solid var(--accent-slate)' : '1px solid var(--border-subtle)',
-                backgroundColor: isTaskActiveFocus ? 'rgba(244, 241, 234, 0.95)' : 'var(--card-alabaster)',
+                backgroundColor: isTaskActiveFocus ? 'rgba(255, 255, 255, 0.95)' : 'var(--card-alabaster)',
+                boxShadow: isTaskActiveFocus ? '0 4px 16px rgba(92, 114, 102, 0.15)' : 'var(--shadow-card)',
                 transition: 'all 0.2s ease',
               }}
             >
@@ -102,8 +99,8 @@ export const IntegratedLedger: React.FC<IntegratedLedgerProps> = ({
                   style={{
                     width: '22px',
                     height: '22px',
-                    borderRadius: '7px',
-                    border: task.completed ? 'none' : '2px solid var(--accent-slate)',
+                    borderRadius: '50%',
+                    border: task.completed ? 'none' : '1.8px solid var(--accent-slate)',
                     backgroundColor: task.completed ? 'var(--accent-slate)' : 'transparent',
                     display: 'flex',
                     alignItems: 'center',
@@ -112,8 +109,9 @@ export const IntegratedLedger: React.FC<IntegratedLedgerProps> = ({
                     flexShrink: 0,
                     transition: 'all 0.15s ease',
                   }}
+                  aria-label="Toggle Complete"
                 >
-                  {task.completed && <Check size={14} color="#FFF" strokeWidth={3} />}
+                  {task.completed && <Check size={13} color="#FFF" strokeWidth={3} />}
                 </button>
 
                 <div style={{ minWidth: 0, flex: 1 }}>
@@ -135,58 +133,53 @@ export const IntegratedLedger: React.FC<IntegratedLedgerProps> = ({
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <span
                       style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '3px',
-                        padding: '1px 6px',
-                        borderRadius: '5px',
-                        fontSize: '9px',
-                        fontWeight: 700,
-                        backgroundColor: badge.bg,
-                        color: badge.color,
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.3px',
+                        fontSize: '10px',
+                        fontWeight: 600,
+                        color: 'var(--accent-slate-dark)',
+                        backgroundColor: 'rgba(92, 114, 102, 0.12)',
+                        padding: '1px 7px',
+                        borderRadius: '999px',
                       }}
                     >
-                      {badge.icon}
-                      <span>{badge.label}</span>
+                      {getPriorityLabel(task.priority)} • {task.estimatedMinutes}m
                     </span>
 
-                    <span className="numeral" style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                      Urgency: {task.urgencyScore}
+                    <span className="numeral" style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
+                      Score: {task.urgencyScore}
                     </span>
                   </div>
                 </div>
               </div>
 
               {/* Action Buttons: Direct Focus Launch + Menu */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
                 {!task.completed && (
                   <button
                     onClick={() => onStartFocusOnTask(task)}
                     className={isTaskActiveFocus ? 'btn-slate' : 'pill-action'}
                     style={{
-                      padding: '6px 12px',
+                      padding: '5px 12px',
                       fontSize: '11px',
                       borderRadius: '999px',
                       boxShadow: 'none',
+                      gap: '4px',
                     }}
                   >
                     {isTaskActiveFocus ? (
                       isSessionPaused ? (
                         <>
-                          <Play size={11} />
+                          <Play size={10} />
                           <span>Resume</span>
                         </>
                       ) : (
                         <>
-                          <Pause size={11} />
-                          <span>Active</span>
+                          <Pause size={10} />
+                          <span>Focusing</span>
                         </>
                       )
                     ) : (
                       <>
-                        <Play size={11} />
+                        <Play size={10} />
                         <span>Focus</span>
                       </>
                     )}
@@ -207,10 +200,11 @@ export const IntegratedLedger: React.FC<IntegratedLedgerProps> = ({
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
+                    borderRadius: '50%',
                   }}
                   aria-label="Directive Actions"
                 >
-                  <MoreVertical size={16} />
+                  <MoreVertical size={15} />
                 </button>
               </div>
             </div>

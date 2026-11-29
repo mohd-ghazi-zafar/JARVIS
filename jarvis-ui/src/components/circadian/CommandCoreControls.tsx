@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Lock, Unlock, Shield, ShieldCheck, Plus, Sparkles } from 'lucide-react';
+import { Lock, Unlock, Shield, ShieldCheck, Sparkles, Plus } from 'lucide-react';
 import type { CircadianSchedule } from '../../types';
 import { sound } from '../../utils/audio';
 
@@ -10,10 +10,10 @@ interface CommandCoreControlsProps {
   onSelectDuration: (mins: number) => void;
   isShieldActive: boolean;
   onToggleShield: () => void;
-  onToggleWindDown: () => void;
   onSelectLeadTime: (mins: 15 | 30 | 45) => void;
   onAddGrace: () => void;
   onOpenRhythmSheet: () => void;
+  isSessionActive?: boolean;
 }
 
 export const CommandCoreControls: React.FC<CommandCoreControlsProps> = ({
@@ -23,13 +23,11 @@ export const CommandCoreControls: React.FC<CommandCoreControlsProps> = ({
   onSelectDuration,
   isShieldActive,
   onToggleShield,
-  onToggleWindDown,
   onSelectLeadTime,
   onAddGrace,
   onOpenRhythmSheet,
+  isSessionActive = false,
 }) => {
-  const [showDurationPicker, setShowDurationPicker] = useState(false);
-  const [showLeadOptions, setShowLeadOptions] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
@@ -48,303 +46,198 @@ export const CommandCoreControls: React.FC<CommandCoreControlsProps> = ({
 
   const durations = [25, 45, 60, 90];
 
+  const handleCycleLeadTime = () => {
+    const next = schedule.windDownLeadMinutes === 15 ? 30 : schedule.windDownLeadMinutes === 30 ? 45 : 15;
+    onSelectLeadTime(next as 15 | 30 | 45);
+    sound.playDialClick(1300);
+  };
+
   return (
-    <div style={{ width: '100%', marginTop: '22px' }}>
-      {/* Primary 3-Pill Execution Strip */}
+    <div style={{ width: '100%', marginTop: '18px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+      {/* 1. Focus Duration Segmented Bar */}
       <div
         style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1.1fr 1fr',
-          gap: '8px',
+          display: 'flex',
           alignItems: 'center',
-          marginBottom: '10px',
+          justifyContent: 'space-between',
+          backgroundColor: 'var(--card-alabaster)',
+          borderRadius: '999px',
+          padding: '4px',
+          border: '1px solid var(--border-subtle)',
+          boxShadow: 'var(--shadow-card)',
         }}
       >
-        {/* 1. Lock Schedule Button */}
+        <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', paddingLeft: '14px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+          Block Length
+        </div>
+        <div style={{ display: 'flex', gap: '4px' }}>
+          {durations.map((d) => {
+            const isSelected = selectedDuration === d;
+            return (
+              <button
+                key={d}
+                onClick={() => {
+                  onSelectDuration(d);
+                  sound.playDialClick(1150 + d * 5);
+                }}
+                disabled={isSessionActive}
+                className="numeral"
+                style={{
+                  padding: '7px 14px',
+                  borderRadius: '999px',
+                  border: 'none',
+                  backgroundColor: isSelected ? 'var(--accent-slate)' : 'transparent',
+                  color: isSelected ? '#FFFFFF' : 'var(--text-secondary)',
+                  fontSize: '12px',
+                  fontWeight: isSelected ? 700 : 600,
+                  cursor: isSessionActive ? 'default' : 'pointer',
+                  transition: 'all 0.18s cubic-bezier(0.16, 1, 0.3, 1)',
+                  opacity: isSessionActive && !isSelected ? 0.4 : 1,
+                }}
+              >
+                {d}m
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 2. Primary 2-Card Execution Bar */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+        {/* Bedtime Lock Enforcer */}
         <button
           onClick={onToggleLock}
           style={{
-            backgroundColor: schedule.isLocked ? 'var(--accent-slate-dark)' : 'var(--accent-slate)',
-            color: 'var(--white)',
-            border: 'none',
+            backgroundColor: schedule.isLocked ? 'var(--accent-slate-dark)' : 'var(--card-alabaster)',
+            color: schedule.isLocked ? 'var(--white)' : 'var(--text-primary)',
+            border: schedule.isLocked ? 'none' : '1px solid var(--border-subtle)',
             borderRadius: '999px',
-            padding: '12px 10px',
+            padding: '12px 16px',
             fontSize: '12px',
             fontWeight: 600,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '5px',
+            gap: '8px',
             cursor: 'pointer',
             boxShadow: 'var(--shadow-card)',
             transition: 'all 0.18s ease',
           }}
         >
-          {schedule.isLocked ? <Lock size={13} /> : <Unlock size={13} />}
-          <span>{schedule.isLocked ? 'Locked' : 'Lock Bedtime'}</span>
+          {schedule.isLocked ? <Lock size={14} /> : <Unlock size={14} color="var(--accent-slate)" />}
+          <span>{schedule.isLocked ? 'Bedtime Locked' : 'Bedtime Unlocked'}</span>
         </button>
 
-        {/* 2. Focus Duration Selector */}
-        <div style={{ position: 'relative' }}>
-          <button
-            onClick={() => setShowDurationPicker(!showDurationPicker)}
-            style={{
-              backgroundColor: 'var(--card-alabaster)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: '999px',
-              padding: '12px 12px',
-              width: '100%',
-              fontSize: '12px',
-              fontWeight: 700,
-              color: 'var(--text-primary)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              boxShadow: 'var(--shadow-card)',
-              cursor: 'pointer',
-            }}
-          >
-            <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>Focus:</span>
-            <span className="numeral">{selectedDuration}m Block</span>
-          </button>
-
-          {showDurationPicker && (
-            <div
-              style={{
-                position: 'absolute',
-                bottom: '110%',
-                left: '0',
-                right: '0',
-                backgroundColor: 'var(--card-alabaster)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: '16px',
-                padding: '6px',
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: '4px',
-                boxShadow: 'var(--shadow-float)',
-                zIndex: 25,
-              }}
-            >
-              {durations.map((d) => (
-                <button
-                  key={d}
-                  onClick={() => {
-                    onSelectDuration(d);
-                    setShowDurationPicker(false);
-                    sound.playDialClick(1200 + d * 5);
-                  }}
-                  className="numeral"
-                  style={{
-                    padding: '8px 4px',
-                    borderRadius: '12px',
-                    border: 'none',
-                    backgroundColor: selectedDuration === d ? 'var(--accent-slate)' : 'transparent',
-                    color: selectedDuration === d ? '#FFF' : 'var(--text-primary)',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {d}m
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* 3. Distraction Shield Toggle */}
+        {/* Distraction Shield Toggle */}
         <button
           onClick={() => {
             onToggleShield();
             sound.playDialClick(isShieldActive ? 1100 : 1500);
           }}
           style={{
-            backgroundColor: isShieldActive ? 'rgba(92, 114, 102, 0.2)' : 'var(--card-alabaster)',
+            backgroundColor: isShieldActive ? 'rgba(92, 114, 102, 0.18)' : 'var(--card-alabaster)',
             border: isShieldActive ? '1.5px solid var(--accent-slate)' : '1px solid var(--border-subtle)',
             borderRadius: '999px',
-            padding: '12px 10px',
+            padding: '12px 16px',
             fontSize: '12px',
             fontWeight: 600,
             color: isShieldActive ? 'var(--accent-slate-dark)' : 'var(--text-secondary)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            gap: '5px',
+            gap: '8px',
             boxShadow: 'var(--shadow-card)',
             cursor: 'pointer',
+            transition: 'all 0.18s ease',
           }}
         >
-          {isShieldActive ? <ShieldCheck size={14} color="var(--accent-slate-dark)" /> : <Shield size={14} />}
-          <span>{isShieldActive ? 'Shield ON' : 'Shield Standby'}</span>
+          {isShieldActive ? <ShieldCheck size={15} color="var(--accent-slate-dark)" /> : <Shield size={15} />}
+          <span>{isShieldActive ? 'Shield Intercepting' : 'Shield Standby'}</span>
         </button>
       </div>
 
-      {/* Secondary Micro-Controls: Wind-Down, Grace, Weekly Rhythm */}
+      {/* 3. Quiet Secondary Schedule Strip */}
       <div
         style={{
-          display: 'grid',
-          gridTemplateColumns: '1.2fr 1fr 1fr',
-          gap: '8px',
+          display: 'flex',
           alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '6px 12px',
+          backgroundColor: 'rgba(244, 241, 234, 0.65)',
+          borderRadius: '999px',
+          border: '1px solid var(--border-subtle)',
+          fontSize: '11px',
+          color: 'var(--text-secondary)',
         }}
       >
-        {/* Wind-Down Toggle Card */}
-        <div
+        {/* Wind-Down Lead Cycle */}
+        <button
+          onClick={handleCycleLeadTime}
           style={{
-            backgroundColor: 'var(--card-alabaster)',
-            borderRadius: '999px',
-            padding: '6px 12px',
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            fontSize: '11px',
+            fontWeight: 600,
+            color: 'var(--text-secondary)',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'space-between',
-            border: '1px solid var(--border-subtle)',
-            boxShadow: 'var(--shadow-card)',
-            position: 'relative',
+            gap: '4px',
+            padding: '4px 6px',
           }}
+          title="Click to cycle lead time (15m/30m/45m)"
         >
-          <div
-            onClick={() => setShowLeadOptions(!showLeadOptions)}
-            style={{ cursor: 'pointer', textAlign: 'left' }}
-          >
-            <div style={{ fontSize: '10px', fontWeight: 600, color: 'var(--text-muted)' }}>Wind-Down</div>
-            <div className="numeral" style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)' }}>
-              {schedule.windDownLeadMinutes}m
-            </div>
-          </div>
+          <span style={{ color: 'var(--text-muted)' }}>Wind-Down:</span>
+          <span className="numeral" style={{ fontWeight: 700, color: 'var(--accent-slate-dark)' }}>
+            {schedule.windDownLeadMinutes}m
+          </span>
+        </button>
 
-          <div
-            onClick={() => {
-              onToggleWindDown();
-              sound.playDialClick(1300);
-            }}
-            style={{
-              width: '34px',
-              height: '20px',
-              backgroundColor: schedule.windDownEnabled ? 'var(--accent-slate)' : 'rgba(92, 114, 102, 0.25)',
-              borderRadius: '999px',
-              position: 'relative',
-              cursor: 'pointer',
-              transition: 'background-color 0.2s ease',
-            }}
-          >
-            <div
-              style={{
-                width: '14px',
-                height: '14px',
-                backgroundColor: 'var(--white)',
-                borderRadius: '50%',
-                position: 'absolute',
-                top: '3px',
-                left: schedule.windDownEnabled ? '17px' : '3px',
-                transition: 'left 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-                boxShadow: '0 1px 3px rgba(0,0,0,0.15)',
-              }}
-            />
-          </div>
+        <span style={{ color: 'rgba(92, 114, 102, 0.25)' }}>•</span>
 
-          {showLeadOptions && (
-            <div
-              style={{
-                position: 'absolute',
-                bottom: '110%',
-                left: '0',
-                backgroundColor: 'var(--card-alabaster)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: '16px',
-                padding: '6px',
-                display: 'flex',
-                gap: '4px',
-                boxShadow: 'var(--shadow-float)',
-                zIndex: 25,
-              }}
-            >
-              {[15, 30, 45].map((mins) => (
-                <button
-                  key={mins}
-                  onClick={() => {
-                    onSelectLeadTime(mins as 15 | 30 | 45);
-                    setShowLeadOptions(false);
-                    sound.playDialClick(1200);
-                  }}
-                  className="numeral"
-                  style={{
-                    padding: '5px 8px',
-                    borderRadius: '10px',
-                    border: 'none',
-                    backgroundColor: schedule.windDownLeadMinutes === mins ? 'var(--accent-slate)' : 'transparent',
-                    color: schedule.windDownLeadMinutes === mins ? '#FFF' : 'var(--text-primary)',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {mins}m
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Grace Override */}
+        {/* Grace Trigger */}
         <button
           onClick={onAddGrace}
           disabled={schedule.isLocked && graceSecondsLeft > 0}
           style={{
-            backgroundColor: 'var(--card-alabaster)',
-            border: '1px solid var(--border-subtle)',
-            borderRadius: '999px',
-            padding: '8px 12px',
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            fontSize: '11px',
+            fontWeight: 600,
+            color: graceSecondsLeft > 0 ? 'var(--accent-slate-dark)' : 'var(--text-secondary)',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'space-between',
-            boxShadow: 'var(--shadow-card)',
-            cursor: 'pointer',
-            textAlign: 'left',
+            gap: '4px',
+            padding: '4px 6px',
           }}
         >
-          <div>
-            <div style={{ fontSize: '10px', fontWeight: 600, color: 'var(--text-muted)' }}>Grace</div>
-            <div className="numeral" style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-primary)' }}>
-              {graceSecondsLeft > 0 ? graceCountdown : '+15m'}
-            </div>
-          </div>
-          <div
-            style={{
-              width: '20px',
-              height: '20px',
-              borderRadius: '50%',
-              backgroundColor: 'var(--accent-slate)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--white)',
-            }}
-          >
-            <Plus size={12} />
-          </div>
+          <span style={{ color: 'var(--text-muted)' }}>Grace:</span>
+          <span className="numeral" style={{ fontWeight: 700 }}>
+            {graceSecondsLeft > 0 ? graceCountdown : '+15m'}
+          </span>
+          <Plus size={11} color="var(--accent-slate)" />
         </button>
+
+        <span style={{ color: 'rgba(92, 114, 102, 0.25)' }}>•</span>
 
         {/* Weekly Rhythm Sheet Trigger */}
         <button
           onClick={onOpenRhythmSheet}
           style={{
-            backgroundColor: 'var(--card-alabaster)',
-            border: '1px solid var(--border-subtle)',
-            borderRadius: '999px',
-            padding: '8px 12px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '6px',
-            boxShadow: 'var(--shadow-card)',
+            background: 'none',
+            border: 'none',
             cursor: 'pointer',
             fontSize: '11px',
             fontWeight: 600,
-            color: 'var(--text-secondary)',
+            color: 'var(--accent-slate-dark)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px',
+            padding: '4px 6px',
           }}
         >
-          <Sparkles size={12} color="var(--accent-slate)" />
+          <Sparkles size={11} color="var(--accent-slate)" />
           <span>Rhythm</span>
         </button>
       </div>

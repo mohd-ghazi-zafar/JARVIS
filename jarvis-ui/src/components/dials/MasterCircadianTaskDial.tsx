@@ -53,9 +53,10 @@ export const MasterCircadianTaskDial: React.FC<MasterDialProps> = ({
     return () => clearInterval(interval);
   }, []);
 
-  const size = 330;
+  const size = 320;
   const center = size / 2;
-  const radius = 118;
+  const sleepRadius = 114;
+  const focusRadius = 96;
 
   const sleepMinutes = timeToMinutes(sleepTime);
   const wakeMinutes = timeToMinutes(wakeTime);
@@ -66,22 +67,22 @@ export const MasterCircadianTaskDial: React.FC<MasterDialProps> = ({
 
   const duration = calculateDurationHoursMinutes(sleepTime, wakeTime);
 
-  // Knob Coordinates
-  const sleepPos = getCoordinatesOnCircle(center, center, radius, sleepAngle);
-  const wakePos = getCoordinatesOnCircle(center, center, radius, wakeAngle);
-  const nowPos = getCoordinatesOnCircle(center, center, radius, nowAngle);
+  // Knob Coordinates on Outer Sleep Track
+  const sleepPos = getCoordinatesOnCircle(center, center, sleepRadius, sleepAngle);
+  const wakePos = getCoordinatesOnCircle(center, center, sleepRadius, wakeAngle);
 
-  // Calculate SVG Sleep Arc (White Glowing)
+  // "Now" Needle / Marker on Outer Edge
+  const nowMarkerPos = getCoordinatesOnCircle(center, center, sleepRadius + 14, nowAngle);
+
+  // Calculate SVG Sleep Arc (Outer Luminous White Track)
   const calculateSleepArc = () => {
     let sweep = (wakeAngle - sleepAngle + 360) % 360;
     if (sweep === 0) sweep = 360;
     const largeArc = sweep > 180 ? 1 : 0;
-    return `M ${sleepPos.x} ${sleepPos.y} A ${radius} ${radius} 0 ${largeArc} 1 ${wakePos.x} ${wakePos.y}`;
+    return `M ${sleepPos.x} ${sleepPos.y} A ${sleepRadius} ${sleepRadius} 0 ${largeArc} 1 ${wakePos.x} ${wakePos.y}`;
   };
 
-  // Focus Arc calculation:
-  // When active: arc represents the active/remaining duration from Now
-  // When idle: projects selected duration from Now
+  // Focus Arc calculation on Inner Concentric Track (Refined & Sleek)
   const activeRemainingMins = focusSession.active
     ? Math.max(1, Math.ceil(focusSession.remainingSeconds / 60))
     : focusSession.durationMinutes;
@@ -92,16 +93,15 @@ export const MasterCircadianTaskDial: React.FC<MasterDialProps> = ({
   const calculateFocusArc = () => {
     const sweep = (focusEndAngle - nowAngle + 360) % 360;
     const largeArc = sweep > 180 ? 1 : 0;
-    const endPos = getCoordinatesOnCircle(center, center, radius, focusEndAngle);
-    return `M ${nowPos.x} ${nowPos.y} A ${radius} ${radius} 0 ${largeArc} 1 ${endPos.x} ${endPos.y}`;
+    const startPos = getCoordinatesOnCircle(center, center, focusRadius, nowAngle);
+    const endPos = getCoordinatesOnCircle(center, center, focusRadius, focusEndAngle);
+    return `M ${startPos.x} ${startPos.y} A ${focusRadius} ${focusRadius} 0 ${largeArc} 1 ${endPos.x} ${endPos.y}`;
   };
 
   // Bedtime Collision Guard Detection (Pure & Midnight-Safe)
-  // Distance to bedtime in minutes handling day-boundary wrap
   const minutesUntilBedtime = (sleepMinutes - currentTimeMinutes + 1440) % 1440;
   const minutesUntilWindDown = Math.max(0, minutesUntilBedtime - windDownLeadMinutes);
 
-  // Detect collision if approaching bedtime within 12 hours
   const isApproachingBedtime = minutesUntilBedtime <= 720;
   const isBreachingBedtime = isApproachingBedtime && activeRemainingMins > minutesUntilBedtime;
   const isEncroachingWindDown =
@@ -161,8 +161,8 @@ export const MasterCircadianTaskDial: React.FC<MasterDialProps> = ({
       const angle = (i / totalTicks) * 360;
       const isMajorHour = i % 4 === 0;
       const isQuarterTick = i % 24 === 0;
-      const tickLength = isQuarterTick ? 10 : isMajorHour ? 7 : 4;
-      const tickRadius = 152;
+      const tickLength = isQuarterTick ? 9 : isMajorHour ? 6 : 3;
+      const tickRadius = 146;
 
       const p1 = getCoordinatesOnCircle(center, center, tickRadius - tickLength, angle);
       const p2 = getCoordinatesOnCircle(center, center, tickRadius, angle);
@@ -174,7 +174,13 @@ export const MasterCircadianTaskDial: React.FC<MasterDialProps> = ({
           y1={p1.y}
           x2={p2.x}
           y2={p2.y}
-          stroke={isQuarterTick ? 'rgba(75, 95, 85, 0.75)' : isMajorHour ? 'rgba(92, 114, 102, 0.45)' : 'rgba(92, 114, 102, 0.22)'}
+          stroke={
+            isQuarterTick
+              ? 'rgba(71, 89, 79, 0.75)'
+              : isMajorHour
+              ? 'rgba(92, 114, 102, 0.45)'
+              : 'rgba(92, 114, 102, 0.2)'
+          }
           strokeWidth={isQuarterTick ? 2 : isMajorHour ? 1.5 : 1}
           strokeLinecap="round"
         />
@@ -188,7 +194,7 @@ export const MasterCircadianTaskDial: React.FC<MasterDialProps> = ({
   const secsRemaining = focusSession.remainingSeconds % 60;
   const timerStr = `${String(minsRemaining).padStart(2, '0')}:${String(secsRemaining).padStart(2, '0')}`;
 
-  // Time remaining to sleep anchor (derived deterministically)
+  // Time remaining to sleep anchor
   const bedtimeCountdownStr = useMemo(() => {
     const hrs = Math.floor(minutesUntilBedtime / 60);
     const mins = minutesUntilBedtime % 60;
@@ -203,16 +209,16 @@ export const MasterCircadianTaskDial: React.FC<MasterDialProps> = ({
         height={size}
         viewBox={`0 0 ${size} ${size}`}
         className="dial-touch-zone"
-        style={{ overflow: 'visible', filter: 'drop-shadow(0 8px 24px rgba(40, 55, 45, 0.05))' }}
+        style={{ overflow: 'visible', filter: 'drop-shadow(0 12px 32px rgba(40, 55, 45, 0.06))' }}
       >
         <defs>
-          <radialGradient id="masterCenterGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.5" />
-            <stop offset="70%" stopColor="#CAD6CD" stopOpacity="0.12" />
+          <radialGradient id="centerGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.4" />
+            <stop offset="70%" stopColor="#CAD6CD" stopOpacity="0.1" />
             <stop offset="100%" stopColor="#CAD6CD" stopOpacity="0" />
           </radialGradient>
-          <filter id="sleepGlow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="blur" />
+          <filter id="arcGlow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
               <feMergeNode in="SourceGraphic" />
@@ -221,66 +227,76 @@ export const MasterCircadianTaskDial: React.FC<MasterDialProps> = ({
         </defs>
 
         {/* Ambient Center Glow */}
-        <circle cx={center} cy={center} r={radius} fill="url(#masterCenterGlow)" />
+        <circle cx={center} cy={center} r={sleepRadius} fill="url(#centerGlow)" />
 
         {/* Outer 24-Hour Procedural Ticks */}
         <g>{renderTicks()}</g>
 
         {/* 24-Hour Markers */}
-        <text x={center} y={center - 156} textAnchor="middle" fill="#47594F" fontSize="13" fontWeight="600" className="numeral">
+        <text x={center} y={center - 150} textAnchor="middle" fill="#47594F" fontSize="12" fontWeight="600" className="numeral">
           24
         </text>
-        <text x={center + 164} y={center + 5} textAnchor="middle" fill="#47594F" fontSize="13" fontWeight="600" className="numeral">
+        <text x={center + 158} y={center + 4} textAnchor="middle" fill="#47594F" fontSize="12" fontWeight="600" className="numeral">
           6
         </text>
-        <text x={center} y={center + 170} textAnchor="middle" fill="#47594F" fontSize="13" fontWeight="600" className="numeral">
+        <text x={center} y={center + 162} textAnchor="middle" fill="#47594F" fontSize="12" fontWeight="600" className="numeral">
           12
         </text>
-        <text x={center - 164} y={center + 5} textAnchor="middle" fill="#47594F" fontSize="13" fontWeight="600" className="numeral">
+        <text x={center - 158} y={center + 4} textAnchor="middle" fill="#47594F" fontSize="12" fontWeight="600" className="numeral">
           18
         </text>
 
-        {/* Background Track Circle */}
+        {/* Outer Circadian Track Background */}
         <circle
           cx={center}
           cy={center}
-          r={radius}
+          r={sleepRadius}
           fill="none"
-          stroke="rgba(255, 255, 255, 0.45)"
-          strokeWidth="16"
+          stroke="rgba(255, 255, 255, 0.4)"
+          strokeWidth="14"
         />
 
-        {/* Sleep Window Arc (White Glowing) */}
+        {/* Outer Circadian Sleep Arc (Luminous White) */}
         <path
           d={calculateSleepArc()}
           fill="none"
           stroke="#FFFFFF"
-          strokeWidth="18"
+          strokeWidth="14"
           strokeLinecap="round"
-          filter="url(#sleepGlow)"
-          style={{ opacity: 0.95 }}
+          filter="url(#arcGlow)"
+          style={{ opacity: 0.96 }}
         />
 
-        {/* Active Focus Session Arc (Dynamic Overlay) */}
+        {/* Inner Concentric Focus Track Background */}
+        <circle
+          cx={center}
+          cy={center}
+          r={focusRadius}
+          fill="none"
+          stroke="rgba(92, 114, 102, 0.12)"
+          strokeWidth="6"
+        />
+
+        {/* Inner Concentric Focus Session Arc (Sleek 6px stroke) */}
         <path
           d={calculateFocusArc()}
           fill="none"
           stroke={isBreachingBedtime ? '#D9534F' : isEncroachingWindDown ? '#E09F3E' : 'var(--accent-slate)'}
-          strokeWidth="16"
+          strokeWidth="6"
           strokeLinecap="round"
           style={{
-            opacity: focusSession.active ? 1 : 0.45,
-            strokeDasharray: focusSession.active ? 'none' : '4 4',
-            transition: 'stroke 0.3s ease, opacity 0.3s ease',
+            opacity: focusSession.active ? 1 : 0.5,
+            strokeDasharray: focusSession.active ? 'none' : '3 3',
+            transition: 'stroke 0.25s ease, opacity 0.25s ease',
           }}
         />
 
-        {/* Real-Time "Now" Indicator Dot */}
-        <g transform={`translate(${nowPos.x}, ${nowPos.y})`}>
-          <circle r="7" fill="var(--accent-slate-dark)" stroke="#FFFFFF" strokeWidth="2" />
+        {/* Minimalist Precision "Now" Marker on Outer Edge */}
+        <g transform={`translate(${nowMarkerPos.x}, ${nowMarkerPos.y})`}>
+          <circle r="4.5" fill="var(--accent-slate-dark)" stroke="#FFFFFF" strokeWidth="1.5" />
         </g>
 
-        {/* Sleep Handle (Moon) */}
+        {/* Sleep Handle (Moon Disc) */}
         <g
           transform={`translate(${sleepPos.x}, ${sleepPos.y})`}
           onPointerDown={(e) => handlePointerDown('sleep', e)}
@@ -291,12 +307,12 @@ export const MasterCircadianTaskDial: React.FC<MasterDialProps> = ({
             fill="#F4F1EA"
             stroke="rgba(92, 114, 102, 0.2)"
             strokeWidth="2"
-            style={{ filter: 'drop-shadow(0 3px 8px rgba(30, 45, 35, 0.18))' }}
+            style={{ filter: 'drop-shadow(0 3px 8px rgba(30, 45, 35, 0.16))' }}
           />
           <Moon size={13} color="#47594F" x={-6.5} y={-6.5} />
         </g>
 
-        {/* Wake Handle (Sun) */}
+        {/* Wake Handle (Sun Disc) */}
         <g
           transform={`translate(${wakePos.x}, ${wakePos.y})`}
           onPointerDown={(e) => handlePointerDown('wake', e)}
@@ -307,7 +323,7 @@ export const MasterCircadianTaskDial: React.FC<MasterDialProps> = ({
             fill="#F4F1EA"
             stroke="rgba(92, 114, 102, 0.2)"
             strokeWidth="2"
-            style={{ filter: 'drop-shadow(0 3px 8px rgba(30, 45, 35, 0.18))' }}
+            style={{ filter: 'drop-shadow(0 3px 8px rgba(30, 45, 35, 0.16))' }}
           />
           <Sun size={13} color="#47594F" x={-6.5} y={-6.5} />
         </g>
@@ -321,21 +337,21 @@ export const MasterCircadianTaskDial: React.FC<MasterDialProps> = ({
           left: '50%',
           transform: 'translate(-50%, -50%)',
           textAlign: 'center',
-          width: 220,
+          width: 210,
         }}
       >
         {focusSession.active ? (
-          /* Active Focus Execution Display */
+          /* Active Focus Execution Display (Zen Mode) */
           <div>
             <div
               className="mono"
               style={{
-                fontSize: '34px',
+                fontSize: '38px',
                 fontWeight: 700,
                 color: 'var(--text-primary)',
-                letterSpacing: '-1px',
+                letterSpacing: '-1.5px',
                 lineHeight: 1,
-                marginBottom: '4px',
+                marginBottom: '6px',
               }}
             >
               {timerStr}
@@ -346,7 +362,7 @@ export const MasterCircadianTaskDial: React.FC<MasterDialProps> = ({
                 fontSize: '11px',
                 fontWeight: 700,
                 textTransform: 'uppercase',
-                letterSpacing: '0.5px',
+                letterSpacing: '0.6px',
                 color: 'var(--accent-slate-dark)',
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
@@ -368,18 +384,18 @@ export const MasterCircadianTaskDial: React.FC<MasterDialProps> = ({
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '4px',
-                marginBottom: '10px',
+                marginBottom: '12px',
               }}
             >
               {isBreachingBedtime && <AlertTriangle size={11} color="#D9534F" />}
               <span>{bedtimeCountdownStr}</span>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '8px' }}>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}>
               <button
                 onClick={onToggleFocus}
                 className="btn-slate"
-                style={{ padding: '6px 16px', fontSize: '12px', borderRadius: '999px' }}
+                style={{ padding: '7px 20px', fontSize: '12px', borderRadius: '999px' }}
               >
                 {focusSession.paused ? <Play size={12} /> : <Pause size={12} />}
                 <span>{focusSession.paused ? 'Resume' : 'Pause'}</span>
@@ -387,7 +403,7 @@ export const MasterCircadianTaskDial: React.FC<MasterDialProps> = ({
               <button
                 onClick={onResetFocus}
                 className="pill-action"
-                style={{ padding: '6px', borderRadius: '999px' }}
+                style={{ width: '32px', height: '32px', padding: 0, justifyContent: 'center', borderRadius: '50%' }}
                 title="End Focus Session"
               >
                 <RotateCcw size={12} />
@@ -404,7 +420,7 @@ export const MasterCircadianTaskDial: React.FC<MasterDialProps> = ({
                 fontWeight: 700,
                 color: 'var(--text-primary)',
                 letterSpacing: '-0.3px',
-                marginBottom: '2px',
+                marginBottom: '3px',
               }}
             >
               {formatTime12(sleepTime)} - {formatTime12(wakeTime)}
@@ -413,10 +429,10 @@ export const MasterCircadianTaskDial: React.FC<MasterDialProps> = ({
             <div
               className="numeral"
               style={{
-                fontSize: '13px',
+                fontSize: '12px',
                 fontWeight: 500,
                 color: 'var(--text-secondary)',
-                marginBottom: '6px',
+                marginBottom: '8px',
               }}
             >
               {duration.text} Rest • {bedtimeCountdownStr}
@@ -466,7 +482,7 @@ export const MasterCircadianTaskDial: React.FC<MasterDialProps> = ({
               <button
                 onClick={onToggleFocus}
                 className="btn-slate"
-                style={{ padding: '8px 20px', fontSize: '13px', borderRadius: '999px' }}
+                style={{ padding: '8px 22px', fontSize: '13px', borderRadius: '999px' }}
               >
                 <Play size={13} />
                 <span>Start {focusSession.durationMinutes}m Focus</span>

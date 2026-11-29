@@ -330,10 +330,10 @@ export function App() {
             onSelectDuration={handleSelectDuration}
             isShieldActive={isShieldActive}
             onToggleShield={() => setIsShieldActive(!isShieldActive)}
-            onToggleWindDown={handleToggleWindDown}
             onSelectLeadTime={handleSelectLeadTime}
             onAddGrace={handleAddGrace}
             onOpenRhythmSheet={() => setIsRhythmSheetOpen(!isRhythmSheetOpen)}
+            isSessionActive={state.focusSession.active}
           />
 
           {/* Integrated Directives Ledger */}
