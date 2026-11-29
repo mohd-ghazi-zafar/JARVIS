@@ -93,21 +93,21 @@ export function TemporalTimer({ onSessionComplete, onTimerStart }: TemporalTimer
   };
 
   return (
-    <div className="w-full flex flex-col items-center gap-4 text-center">
+    <div className="w-full flex flex-col items-center gap-2.5 text-center">
       {/* Timer Header */}
-      <div className="flex items-center gap-2 text-xs text-orange-400/80 tracking-widest uppercase">
-        <Clock size={14} className="text-orange-400" />
-        <span>TVA Temporal Chronometer</span>
+      <div className="flex items-center gap-2 text-[11px] text-orange-400/80 tracking-widest uppercase">
+        <Clock size={13} className="text-orange-400" />
+        <span>TVA Chronometer</span>
         <span className="text-orange-500/40">•</span>
         <span className={`font-bold ${isRunning ? 'text-green-400 animate-pulse' : 'text-orange-300'}`}>
-          {isCompleted ? 'Block Pruned & Completed' : isRunning ? 'Chrono-Sync Active' : 'Stationary Standby'}
+          {isCompleted ? 'Block Completed' : isRunning ? 'Chrono-Sync Active' : 'Standby'}
         </span>
       </div>
 
       {/* Main Glowing Digital Clock Display */}
-      <div className="relative flex flex-col items-center justify-center p-6 sm:p-8 rounded-3xl tva-panel w-full max-w-sm border-orange-400/50 shadow-2xl">
+      <div className="relative flex flex-col items-center justify-center p-3 sm:p-4 rounded-2xl tva-panel w-full max-w-sm border-orange-400/50 shadow-xl">
         {/* Progress Bar Background */}
-        <div className="w-full bg-orange-950/40 rounded-full h-1.5 mb-4 overflow-hidden border border-orange-500/20">
+        <div className="w-full bg-orange-950/40 rounded-full h-1 mb-2.5 overflow-hidden border border-orange-500/20">
           <div
             className="bg-gradient-to-r from-orange-500 to-amber-300 h-full transition-all duration-1000 ease-linear"
             style={{ width: `${progressPercent}%` }}
@@ -115,40 +115,31 @@ export function TemporalTimer({ onSessionComplete, onTimerStart }: TemporalTimer
         </div>
 
         {/* Digital Clock */}
-        <div className="text-6xl sm:text-7xl font-bold tracking-tight text-orange-100 tva-glow-text tabular-nums select-none font-mono">
+        <div className="text-5xl sm:text-6xl font-bold tracking-tight text-orange-100 tva-glow-text tabular-nums select-none font-mono">
           {timeFormatted}
         </div>
 
         {/* Focus Task Name Input */}
-        <div className="w-full mt-3">
+        <div className="w-full mt-2">
           <input
             type="text"
             value={taskName}
             onChange={(e) => setTaskName(e.target.value)}
             disabled={isRunning}
             placeholder="Name your focus block..."
-            className="w-full bg-black/40 border border-orange-500/30 rounded-xl px-3 py-1.5 text-center text-xs sm:text-sm text-orange-200 focus:outline-none focus:border-orange-400 transition-colors"
+            className="w-full bg-black/40 border border-orange-500/30 rounded-lg px-2.5 py-1 text-center text-xs text-orange-200 focus:outline-none focus:border-orange-400 transition-colors"
           />
         </div>
-
-        {/* Status indicator */}
-        <p className="text-[11px] text-orange-400/70 mt-2 tracking-wider">
-          {isRunning
-            ? '"Tick-tock, Variant! Keep that timeline stable!"'
-            : isCompleted
-              ? '"Ta-da! Another clean block recorded for the Sacred Timeline!"'
-              : '"Pick your duration and let\'s get to work, sugar!"'}
-        </p>
       </div>
 
       {/* Preset Duration Pills */}
-      <div className="flex flex-wrap items-center justify-center gap-1.5 max-w-md">
+      <div className="flex flex-wrap items-center justify-center gap-1 max-w-md">
         {PRESETS.map((p) => (
           <button
             key={p.minutes}
             onClick={() => handleSelectPreset(p.minutes)}
             disabled={isRunning}
-            className={`tva-btn px-3 py-1.5 rounded-xl text-xs font-bold tracking-wider uppercase transition-all ${
+            className={`tva-btn px-2.5 py-1 rounded-lg text-[10px] font-bold tracking-wider uppercase transition-all ${
               selectedMinutes === p.minutes ? 'active border-orange-300 text-white' : 'opacity-80'
             }`}
           >
@@ -158,7 +149,7 @@ export function TemporalTimer({ onSessionComplete, onTimerStart }: TemporalTimer
       </div>
 
       {/* Category Pills */}
-      <div className="flex flex-wrap items-center justify-center gap-1.5 max-w-md">
+      <div className="flex flex-wrap items-center justify-center gap-1 max-w-md">
         {CATEGORIES.map((cat) => (
           <button
             key={cat.id}
@@ -167,7 +158,7 @@ export function TemporalTimer({ onSessionComplete, onTimerStart }: TemporalTimer
               sound.playDialClick(1300);
             }}
             disabled={isRunning}
-            className={`px-3 py-1 rounded-lg text-xs font-medium tracking-wide transition-all ${
+            className={`px-2.5 py-0.5 rounded-md text-[10px] font-medium tracking-wide transition-all ${
               category === cat.id
                 ? 'bg-orange-500/30 border border-orange-400 text-orange-100 shadow-sm'
                 : 'bg-black/30 border border-orange-500/20 text-orange-300/70 hover:text-orange-200'
@@ -179,40 +170,40 @@ export function TemporalTimer({ onSessionComplete, onTimerStart }: TemporalTimer
       </div>
 
       {/* Action Controls: Start / Pause / Reset */}
-      <div className="flex items-center gap-3 mt-1">
+      <div className="flex items-center gap-2 mt-0.5">
         {!isRunning ? (
           <button
             onClick={handleStart}
-            className="tva-btn active rounded-2xl px-6 py-2.5 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-white shadow-lg"
+            className="tva-btn active rounded-xl px-5 py-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white shadow-md"
           >
-            <Play size={16} fill="currentColor" />
+            <Play size={14} fill="currentColor" />
             <span>Start Chrono-Sync</span>
           </button>
         ) : (
           <button
             onClick={handlePause}
-            className="tva-btn rounded-2xl px-6 py-2.5 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-orange-200"
+            className="tva-btn rounded-xl px-5 py-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-orange-200"
           >
-            <Pause size={16} fill="currentColor" />
+            <Pause size={14} fill="currentColor" />
             <span>Pause Sync</span>
           </button>
         )}
 
         <button
           onClick={() => handleReset()}
-          className="tva-btn rounded-2xl px-4 py-2.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-orange-300/80"
+          className="tva-btn rounded-xl px-3 py-2 flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-orange-300/80"
           title="Reset Timer"
         >
-          <RotateCcw size={14} />
+          <RotateCcw size={12} />
           <span>Reset</span>
         </button>
 
         {isCompleted && (
           <button
             onClick={() => onSessionComplete(selectedMinutes, taskName, category)}
-            className="tva-btn active rounded-2xl px-4 py-2.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-green-300"
+            className="tva-btn active rounded-xl px-3 py-2 flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-green-300"
           >
-            <CheckCircle size={14} />
+            <CheckCircle size={13} />
             <span>Log Block</span>
           </button>
         )}

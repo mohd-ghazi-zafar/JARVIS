@@ -32,98 +32,98 @@ export function DataVault({
   const progressPercent = Math.min(100, Math.round((dayNumber / 30) * 100));
 
   return (
-    <div className="w-full flex flex-col gap-4 text-orange-200">
+    <div className="w-full flex flex-col gap-2.5 text-orange-200">
       {/* Vault Header Banner */}
-      <div className="tva-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
-        <div className="flex items-center justify-between border-b border-orange-500/25 pb-3">
-          <div className="flex items-center gap-2.5">
-            <Database size={18} className="text-orange-400" />
+      <div className="tva-panel rounded-xl p-3 flex flex-col gap-2">
+        <div className="flex items-center justify-between border-b border-orange-500/25 pb-2">
+          <div className="flex items-center gap-2">
+            <Database size={16} className="text-orange-400" />
             <div>
-              <h3 className="font-bold text-sm tracking-wider uppercase text-orange-100 tva-glow-text">
-                Sherlock Holmes Temporal Vault
+              <h3 className="font-bold text-xs tracking-wider uppercase text-orange-100 tva-glow-text">
+                Sherlock Holmes Vault
               </h3>
-              <p className="text-[11px] text-orange-400/80 italic">
-                &ldquo;Data! Data! Data! I can&apos;t make bricks without clay!&rdquo;
+              <p className="text-[10px] text-orange-400/80 italic">
+                &ldquo;Data! Data! I can&apos;t make bricks without clay!&rdquo;
               </p>
             </div>
           </div>
 
-          <div className="bg-orange-500/20 border border-orange-400/40 px-2.5 py-1 rounded-xl text-xs font-bold text-orange-200">
-            {events.length} Data Points
+          <div className="bg-orange-500/20 border border-orange-400/40 px-2 py-0.5 rounded-lg text-[10px] font-bold text-orange-200">
+            {events.length} Points
           </div>
         </div>
 
         {/* 30-Day Timeline Progress Tracker */}
-        <div className="flex flex-col gap-1.5 mt-1">
-          <div className="flex items-center justify-between text-xs">
+        <div className="flex flex-col gap-1 mt-0.5">
+          <div className="flex items-center justify-between text-[11px]">
             <span className="flex items-center gap-1.5 text-orange-300">
-              <Calendar size={13} />
-              <span>Experiment Cadence: Day {dayNumber} of 30</span>
+              <Calendar size={12} />
+              <span>Day {dayNumber} of 30</span>
             </span>
             <span className="font-bold text-orange-100">{progressPercent}% Trajectory</span>
           </div>
 
-          <div className="w-full bg-black/50 border border-orange-500/30 rounded-full h-2 overflow-hidden">
+          <div className="w-full bg-black/50 border border-orange-500/30 rounded-full h-1.5 overflow-hidden">
             <div
               className="bg-gradient-to-r from-orange-600 via-orange-500 to-amber-300 h-full transition-all duration-500"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
 
-          <div className="flex items-center justify-between text-[10px] text-orange-400/70 mt-0.5">
+          <div className="flex items-center justify-between text-[9px] text-orange-400/70">
             <span>Day 1 (Initiation)</span>
-            <span>Day 10 (First Extraction)</span>
-            <span>Day 30 (Full Dataset)</span>
+            <span>Day 10 (Analysis)</span>
+            <span>Day 30 (Complete)</span>
           </div>
         </div>
       </div>
 
       {/* Aggregate Stats Cards */}
-      <div className="grid grid-cols-3 gap-2 text-center">
-        <div className="tva-panel rounded-xl p-3 flex flex-col items-center">
-          <span className="text-[10px] text-orange-400/80 uppercase">Total Focus</span>
-          <span className="text-lg font-bold text-orange-100 font-mono mt-0.5">{totalHours}h</span>
-          <span className="text-[10px] text-orange-400/60 mt-0.5">Recorded</span>
+      <div className="grid grid-cols-3 gap-1.5 text-center">
+        <div className="tva-panel rounded-xl p-2 flex flex-col items-center">
+          <span className="text-[9px] text-orange-400/80 uppercase">Total Focus</span>
+          <span className="text-base font-bold text-orange-100 font-mono mt-0.5">{totalHours}h</span>
+          <span className="text-[9px] text-orange-400/60 mt-0.5">Recorded</span>
         </div>
 
-        <div className="tva-panel rounded-xl p-3 flex flex-col items-center">
-          <span className="text-[10px] text-orange-400/80 uppercase">Blocks Logged</span>
-          <span className="text-lg font-bold text-orange-100 font-mono mt-0.5">{events.length}</span>
-          <span className="text-[10px] text-orange-400/60 mt-0.5">Activities</span>
+        <div className="tva-panel rounded-xl p-2 flex flex-col items-center">
+          <span className="text-[9px] text-orange-400/80 uppercase">Blocks</span>
+          <span className="text-base font-bold text-orange-100 font-mono mt-0.5">{events.length}</span>
+          <span className="text-[9px] text-orange-400/60 mt-0.5">Activities</span>
         </div>
 
-        <div className="tva-panel rounded-xl p-3 flex flex-col items-center">
-          <span className="text-[10px] text-orange-400/80 uppercase">Top Domain</span>
-          <span className="text-lg font-bold text-orange-100 font-mono mt-0.5 uppercase">
+        <div className="tva-panel rounded-xl p-2 flex flex-col items-center">
+          <span className="text-[9px] text-orange-400/80 uppercase">Top Domain</span>
+          <span className="text-base font-bold text-orange-100 font-mono mt-0.5 uppercase">
             {Object.keys(categoryCounts).length > 0
               ? Object.entries(categoryCounts).sort((a, b) => b[1] - a[1])[0][0].replace('_', ' ')
               : 'N/A'}
           </span>
-          <span className="text-[10px] text-orange-400/60 mt-0.5">Primary Sync</span>
+          <span className="text-[9px] text-orange-400/60 mt-0.5">Primary</span>
         </div>
       </div>
 
       {/* 1-Click Data Exporters */}
-      <div className="tva-panel rounded-2xl p-4 flex flex-col gap-3">
+      <div className="tva-panel rounded-xl p-3 flex flex-col gap-2">
         <div className="flex items-center gap-2">
-          <Award size={16} className="text-orange-400" />
-          <h4 className="font-bold text-xs uppercase tracking-wider text-orange-100">
-            Export Datasets for Analysis & Modeling
+          <Award size={14} className="text-orange-400" />
+          <h4 className="font-bold text-[11px] uppercase tracking-wider text-orange-100">
+            Export Datasets for Analysis
           </h4>
         </div>
-        <p className="text-xs text-orange-300/80">
-          Extract all logged timeline events with timestamps, durations, energy ratings, and notes into standard JSON and CSV formats.
+        <p className="text-[10px] text-orange-300/80">
+          Extract all logged timeline events with timestamps, durations, and ratings into JSON or CSV.
         </p>
 
-        <div className="grid grid-cols-2 gap-2 mt-1">
+        <div className="grid grid-cols-2 gap-2 mt-0.5">
           <button
             onClick={() => {
               onExportJSON();
               sound.playDialClick(1400);
             }}
-            className="tva-btn active rounded-xl py-2.5 px-3 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider text-white"
+            className="tva-btn active rounded-lg py-2 px-2.5 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-white"
           >
-            <Download size={14} />
+            <Download size={13} />
             <span>Export JSON</span>
           </button>
 
@@ -132,9 +132,9 @@ export function DataVault({
               onExportCSV();
               sound.playDialClick(1400);
             }}
-            className="tva-btn rounded-xl py-2.5 px-3 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-200"
+            className="tva-btn rounded-lg py-2 px-2.5 flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-orange-200"
           >
-            <FileSpreadsheet size={14} />
+            <FileSpreadsheet size={13} />
             <span>Export CSV</span>
           </button>
         </div>

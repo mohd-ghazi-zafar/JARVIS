@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import gsap from 'gsap';
 
 export type CharacterState = 'idle' | 'wander' | 'wave' | 'spin' | 'alert';
@@ -11,6 +10,10 @@ interface MissMinutes3DProps {
   hideHeader?: boolean;
   forcedState?: CharacterState;
   forcedSpeech?: string;
+  compact?: boolean;
+  size?: number | string;
+  className?: string;
+  style?: React.CSSProperties;
 }
 
 const DIALOGUE_LINES: Record<string, string[]> = {
@@ -57,6 +60,10 @@ export function MissMinutes3D({
   hideHeader = false,
   forcedState,
   forcedSpeech,
+  compact = false,
+  size,
+  className,
+  style,
 }: MissMinutes3DProps = {}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const speechBubbleRef = useRef<HTMLDivElement>(null);
@@ -72,7 +79,6 @@ export function MissMinutes3D({
   const sceneRef = useRef<THREE.Scene | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
-  const controlsRef = useRef<OrbitControls | null>(null);
   const missMinutesGroupRef = useRef<THREE.Group | null>(null);
   const bodyGroupRef = useRef<THREE.Group | null>(null);
   const leftPupilRef = useRef<THREE.Group | null>(null);
@@ -598,11 +604,15 @@ export function MissMinutes3D({
     sceneRef.current = scene;
     scene.fog = new THREE.FogExp2(0x120802, 0.045);
 
-    const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || window.innerHeight;
+    const width = container.clientWidth || (compact ? 90 : window.innerWidth);
+    const height = container.clientHeight || (compact ? 90 : window.innerHeight);
 
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    camera.position.set(0, 0.15, 6.4);
+    const camera = new THREE.PerspectiveCamera(compact ? 46 : 42, width / height, 0.1, 100);
+    if (compact) {
+      camera.position.set(0, -0.05, 5.0);
+    } else {
+      camera.position.set(0, 0.15, 6.4);
+    }
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({
@@ -619,17 +629,6 @@ export function MissMinutes3D({
     rendererRef.current = renderer;
 
     container.appendChild(renderer.domElement);
-
-    // OrbitControls
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
-    controls.enablePan = false;
-    controls.minDistance = 3.5;
-    controls.maxDistance = 10.5;
-    controls.maxPolarAngle = Math.PI * 0.72;
-    controls.minPolarAngle = Math.PI * 0.25;
-    controlsRef.current = controls;
 
     // Lighting
     const ambientLight = new THREE.AmbientLight(0xffb36b, 0.55);
@@ -1186,46 +1185,21 @@ export function MissMinutes3D({
     };
     scheduleBlink();
 
-    // 5. Mouse Interaction & Pointer Raycaster
-    const raycaster = new THREE.Raycaster();
-    const clickMouse = new THREE.Vector2();
-    let pointerDownPos = { x: 0, y: 0 };
-
+    // 5. Eye Motion Following
     const handlePointerMove = (e: PointerEvent) => {
+      if (!container) return;
       const rect = container.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
       const clientX = e.clientX - rect.left;
       const clientY = e.clientY - rect.top;
-      mouseNDCRef.current.x = (clientX / rect.width) * 2 - 1;
-      mouseNDCRef.current.y = -(clientY / rect.height) * 2 + 1;
-    };
-
-    const handlePointerDown = (e: PointerEvent) => {
-      pointerDownPos = { x: e.clientX, y: e.clientY };
-    };
-
-    const handlePointerUp = (e: PointerEvent) => {
-      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-      if (dist < 6) {
-        const rect = container.getBoundingClientRect();
-        const clientX = e.clientX - rect.left;
-        const clientY = e.clientY - rect.top;
-        clickMouse.x = (clientX / rect.width) * 2 - 1;
-        clickMouse.y = -(clientY / rect.height) * 2 + 1;
-
-        raycaster.setFromCamera(clickMouse, camera);
-        if (bodyGroupRef.current) {
-          const intersects = raycaster.intersectObjects(bodyGroupRef.current.children, true);
-          if (intersects.length > 0) {
-            triggerPokeReactionRef.current?.();
-          }
-        }
-      }
+      mouseNDCRef.current.x = Math.max(-1, Math.min(1, (clientX / rect.width) * 2 - 1));
+      mouseNDCRef.current.y = Math.max(-1, Math.min(1, -(clientY / rect.height) * 2 + 1));
     };
 
     const handleWindowResize = () => {
       if (!container || !cameraRef.current || !rendererRef.current) return;
-      const w = container.clientWidth || window.innerWidth;
-      const h = container.clientHeight || window.innerHeight;
+      const w = container.clientWidth || (compact ? 90 : window.innerWidth);
+      const h = container.clientHeight || (compact ? 90 : window.innerHeight);
       cameraRef.current.aspect = w / h;
       cameraRef.current.updateProjectionMatrix();
       rendererRef.current.setSize(w, h);
@@ -1233,8 +1207,6 @@ export function MissMinutes3D({
 
     window.addEventListener('resize', handleWindowResize);
     window.addEventListener('pointermove', handlePointerMove);
-    renderer.domElement.addEventListener('pointerdown', handlePointerDown);
-    renderer.domElement.addEventListener('pointerup', handlePointerUp);
 
     // 6. Animation Loop
     const clock = new THREE.Clock();
@@ -1244,9 +1216,14 @@ export function MissMinutes3D({
 
       const elapsed = clock.getElapsedTime();
 
-      // Smooth eye & head tilt interpolation toward cursor
-      targetLookRef.current.x += (mouseNDCRef.current.x - targetLookRef.current.x) * 0.08;
-      targetLookRef.current.y += (mouseNDCRef.current.y - targetLookRef.current.y) * 0.08;
+      // Natural autonomous eye & tilt drift
+      const autoDriftX = Math.sin(elapsed * 0.7) * 0.22;
+      const autoDriftY = Math.cos(elapsed * 0.5) * 0.12;
+      const lookTargetX = mouseNDCRef.current.x !== 0 ? mouseNDCRef.current.x : autoDriftX;
+      const lookTargetY = mouseNDCRef.current.y !== 0 ? mouseNDCRef.current.y : autoDriftY;
+
+      targetLookRef.current.x += (lookTargetX - targetLookRef.current.x) * 0.06;
+      targetLookRef.current.y += (lookTargetY - targetLookRef.current.y) * 0.06;
 
       const leftPupil = leftPupilRef.current;
       const rightPupil = rightPupilRef.current;
@@ -1259,8 +1236,8 @@ export function MissMinutes3D({
 
       const mmGroup = missMinutesGroupRef.current;
       if (mmGroup && currentStateRef.current !== 'spin') {
-        mmGroup.rotation.y = targetLookRef.current.x * 0.24;
-        mmGroup.rotation.x = -targetLookRef.current.y * 0.14;
+        mmGroup.rotation.y = targetLookRef.current.x * 0.2;
+        mmGroup.rotation.x = -targetLookRef.current.y * 0.12;
       }
 
       // Hands and temporal rings
@@ -1288,7 +1265,6 @@ export function MissMinutes3D({
         pSys.position.y = Math.sin(elapsed * 0.5) * 0.25;
       }
 
-      controls.update();
       renderer.render(scene, camera);
     };
 
@@ -1302,12 +1278,7 @@ export function MissMinutes3D({
 
       window.removeEventListener('resize', handleWindowResize);
       window.removeEventListener('pointermove', handlePointerMove);
-      if (renderer.domElement) {
-        renderer.domElement.removeEventListener('pointerdown', handlePointerDown);
-        renderer.domElement.removeEventListener('pointerup', handlePointerUp);
-      }
 
-      controls.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode) {
         renderer.domElement.parentNode.removeChild(renderer.domElement);
@@ -1316,7 +1287,40 @@ export function MissMinutes3D({
       activeTimelinesRef.current.forEach((tl) => tl.kill());
       activeTimelinesRef.current = [];
     };
-  }, []); // Run once on mount
+  }, [compact]); // Re-init on compact mode change
+
+  if (compact) {
+    return (
+      <div
+        className={`tva-interface-root relative overflow-hidden ${
+          isAlertMode ? 'alert-mode' : ''
+        } ${className || ''}`}
+        style={{
+          position: 'relative',
+          width: size || '100%',
+          height: size || '100%',
+          pointerEvents: 'none',
+          userSelect: 'none',
+          touchAction: 'none',
+          ...style,
+        }}
+      >
+        <div
+          ref={containerRef}
+          id="canvas-container"
+          style={{
+            position: 'relative',
+            width: '100%',
+            height: '100%',
+            pointerEvents: 'none',
+          }}
+        />
+        {/* CRT Scanline & Vignette Effects */}
+        <div className="crt-flicker fixed inset-0 pointer-events-none z-[4]" />
+        <div className="crt-overlay fixed inset-0 pointer-events-none z-[5]" />
+      </div>
+    );
+  }
 
   return (
     <div
@@ -1334,7 +1338,7 @@ export function MissMinutes3D({
       <div
         ref={containerRef}
         id="canvas-container"
-        className="fixed inset-0 w-full h-full z-[1] cursor-grab active:cursor-grabbing"
+        className="fixed inset-0 w-full h-full z-[1] pointer-events-none"
       />
 
       {/* CRT Scanline & Vignette Effects */}
