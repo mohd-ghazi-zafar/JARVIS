@@ -6,7 +6,6 @@ import { DataVault } from './components/missminutes/DataVault';
 import { loadState, saveState, exportSacredTimelineJSON, exportSacredTimelineCSV } from './utils/storage';
 import type { JarvisGlobalState, TimelineEvent, TimelineCategory } from './types';
 import { sound } from './utils/audio';
-import { Clock, Timer, Database } from 'lucide-react';
 
 type ActiveTab = 'cycle' | 'timer' | 'vault';
 
@@ -139,49 +138,52 @@ export default function App() {
       {/* 1. TOP MINIMALIST HEADER */}
       <header className="soft-top-bar">
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span className="soft-badge">TVA</span>
           <span
             style={{
-              fontSize: '12px',
+              fontSize: '13px',
               fontWeight: 600,
-              letterSpacing: '0.2px',
               color: '#f5f2eb',
+              letterSpacing: '0.2px',
             }}
           >
             Miss Minutes
           </span>
           <span
             style={{
-              fontSize: '10.5px',
+              fontSize: '11px',
               color: '#a3998e',
-              fontWeight: 400,
             }}
           >
             Day {dayNumber}/30
           </span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span
-            style={{
-              width: '6px',
-              height: '6px',
-              borderRadius: '50%',
-              backgroundColor: '#fbbf24',
-              boxShadow: '0 0 8px rgba(251, 191, 36, 0.6)',
-              display: 'inline-block',
-            }}
-          />
-          <span
-            style={{
-              fontSize: '10px',
-              fontWeight: 500,
-              color: '#fbbf24',
-              letterSpacing: '0.3px',
-            }}
+        {/* Minimal Tab Switcher (Zero Clutter) */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <button
+            onClick={() => handleSwitchTab('cycle')}
+            className={`text-xs transition-colors cursor-pointer ${
+              activeTab === 'cycle' ? 'text-amber-400 font-semibold' : 'text-stone-400 hover:text-stone-200'
+            }`}
           >
-            Stable
-          </span>
+            24h Cycle
+          </button>
+          <button
+            onClick={() => handleSwitchTab('timer')}
+            className={`text-xs transition-colors cursor-pointer ${
+              activeTab === 'timer' ? 'text-amber-400 font-semibold' : 'text-stone-400 hover:text-stone-200'
+            }`}
+          >
+            Timer
+          </button>
+          <button
+            onClick={() => handleSwitchTab('vault')}
+            className={`text-xs transition-colors cursor-pointer ${
+              activeTab === 'vault' ? 'text-amber-400 font-semibold' : 'text-stone-400 hover:text-stone-200'
+            }`}
+          >
+            Vault
+          </button>
         </div>
       </header>
 
@@ -260,33 +262,6 @@ export default function App() {
           </div>
         )}
       </main>
-
-      {/* 4. INTEGRATED MINIMALIST NAVIGATION DOCK */}
-      <nav className="soft-nav-dock">
-        <button
-          onClick={() => handleSwitchTab('cycle')}
-          className={`soft-dock-btn ${activeTab === 'cycle' ? 'active' : ''}`}
-        >
-          <Clock size={13} color={activeTab === 'cycle' ? '#fbbf24' : '#a3998e'} />
-          <span>24h Cycle</span>
-        </button>
-
-        <button
-          onClick={() => handleSwitchTab('timer')}
-          className={`soft-dock-btn ${activeTab === 'timer' ? 'active' : ''}`}
-        >
-          <Timer size={13} color={activeTab === 'timer' ? '#fbbf24' : '#a3998e'} />
-          <span>Chrono Timer</span>
-        </button>
-
-        <button
-          onClick={() => handleSwitchTab('vault')}
-          className={`soft-dock-btn ${activeTab === 'vault' ? 'active' : ''}`}
-        >
-          <Database size={13} color={activeTab === 'vault' ? '#fbbf24' : '#a3998e'} />
-          <span>Data Vault</span>
-        </button>
-      </nav>
     </div>
   );
 }

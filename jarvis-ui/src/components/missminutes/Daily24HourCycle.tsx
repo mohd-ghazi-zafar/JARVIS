@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, X, Check, Timer } from 'lucide-react';
+import { Plus, X, Check } from 'lucide-react';
 import type { TimelineCategory, TimelineEvent } from '../../types';
 import { sound } from '../../utils/audio';
 
@@ -11,59 +11,47 @@ interface Daily24HourCycleProps {
   onOpenTimer?: () => void;
 }
 
-const CATEGORY_CONFIG: Record<
-  TimelineCategory,
-  { label: string; code: string; color: string; bg: string; dot: string }
-> = {
-  rest: { label: 'Rest & Sleep', code: 'REST', color: '#c084fc', bg: 'rgba(192, 132, 252, 0.12)', dot: '#c084fc' },
-  deep_work: { label: 'Deep Work', code: 'WORK', color: '#fbbf24', bg: 'rgba(251, 191, 36, 0.12)', dot: '#f59e0b' },
-  study: { label: 'Study & Skill', code: 'STUDY', color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.12)', dot: '#38bdf8' },
-  health: { label: 'Health & Vitality', code: 'HEALTH', color: '#34d399', bg: 'rgba(52, 211, 153, 0.12)', dot: '#34d399' },
-  routine: { label: 'Routine & Living', code: 'LIVING', color: '#94a3b8', bg: 'rgba(148, 163, 184, 0.12)', dot: '#94a3b8' },
-};
+const CATEGORIES: { id: TimelineCategory; label: string; color: string }[] = [
+  { id: 'rest', label: 'Sleep', color: '#c084fc' },
+  { id: 'deep_work', label: 'Deep Work', color: '#f59e0b' },
+  { id: 'study', label: 'Study', color: '#38bdf8' },
+  { id: 'health', label: 'Fitness', color: '#34d399' },
+  { id: 'routine', label: 'Living', color: '#94a3b8' },
+];
 
-const DURATIONS = [15, 25, 45, 60, 90, 120, 240, 480];
+const QUICK_DURATIONS = [
+  { label: '30m', minutes: 30 },
+  { label: '45m', minutes: 45 },
+  { label: '1h', minutes: 60 },
+  { label: '2h', minutes: 120 },
+  { label: '4h', minutes: 240 },
+  { label: '7h', minutes: 420 },
+  { label: '8h', minutes: 480 },
+];
 
 export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
   events,
   onAddEvent,
   onDeleteEvent,
   experimentStartDate,
-  onOpenTimer,
 }) => {
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [customTitle, setCustomTitle] = useState('');
-  const [customCategory, setCustomCategory] = useState<TimelineCategory>('deep_work');
-  const [customDuration, setCustomDuration] = useState(45);
-  const [customEnergy, setCustomEnergy] = useState(4);
-  const [customNotes, setCustomNotes] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<TimelineCategory>('deep_work');
+  const [selectedDuration, setSelectedDuration] = useState<number>(60);
+  const [title, setTitle] = useState('');
   const [nowMs] = useState(() => Date.now());
 
-  // Day Number calculation
+  // Day Number
   const startMs = new Date(experimentStartDate).getTime();
   const dayNumber = Math.max(1, Math.min(30, Math.floor((nowMs - startMs) / 86400000) + 1));
 
-  // Compute Category Hours
-  const categoryMinutes: Record<TimelineCategory, number> = {
-    rest: 0,
-    deep_work: 0,
-    study: 0,
-    health: 0,
-    routine: 0,
-  };
-
-  events.forEach((e) => {
-    categoryMinutes[e.category] = (categoryMinutes[e.category] || 0) + e.durationMinutes;
-  });
-
+  // Compute total logged
   const totalMinutes = events.reduce((sum, e) => sum + e.durationMinutes, 0);
   const totalHours = (totalMinutes / 60).toFixed(1);
-  const targetMinutes = 24 * 60; // 1440
-  const remainingMinutes = Math.max(0, targetMinutes - totalMinutes);
+  const remainingMinutes = Math.max(0, 1440 - totalMinutes);
   const remainingHours = (remainingMinutes / 60).toFixed(1);
-  const percentComplete = Math.min(100, Math.round((totalMinutes / targetMinutes) * 100));
+  const percentComplete = Math.min(100, Math.round((totalMinutes / 1440) * 100));
 
-  // Helper to format minutes into a 12h time string
   const formatMins = (m: number) => {
     const hrs = Math.floor(m / 60) % 24;
     const mins = m % 60;
@@ -72,287 +60,136 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
     return `${displayHrs}:${String(mins).padStart(2, '0')} ${period}`;
   };
 
-  // Instant 1-Tap Sleep Logger
-  const handleQuickSleep = (hours: number) => {
-    const durationMinutes = hours * 60;
+  const handleOpenQuickLog = (category: TimelineCategory) => {
+    setSelectedCategory(category);
+    // Sensible default duration based on category
+    if (category === 'rest') {
+      setSelectedDuration(480); // 8h
+      setTitle('Overnight Sleep');
+    } else if (category === 'deep_work') {
+      setSelectedDuration(60); // 1h
+      setTitle('Focus Session');
+    } else if (category === 'study') {
+      setSelectedDuration(45); // 45m
+      setTitle('Learning & Study');
+    } else if (category === 'health') {
+      setSelectedDuration(45); // 45m
+      setTitle('Workout');
+    } else {
+      setSelectedDuration(30); // 30m
+      setTitle('Daily Routine');
+    }
+    setIsFormOpen(true);
+    sound.playDialClick(1300);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const finalTitle = title.trim() || CATEGORIES.find((c) => c.id === selectedCategory)?.label || 'Activity';
+
     const now = new Date();
     const endMinutes = now.getHours() * 60 + now.getMinutes();
-    const startMinutes = (endMinutes - durationMinutes + 1440) % 1440;
+    const startMinutes = (endMinutes - selectedDuration + 1440) % 1440;
 
     onAddEvent({
-      title: `Overnight Sleep (${hours}h)`,
-      category: 'rest',
-      durationMinutes,
+      title: finalTitle,
+      category: selectedCategory,
+      durationMinutes: selectedDuration,
       startTime: formatMins(startMinutes),
       endTime: formatMins(endMinutes),
       energyRating: 5,
       dayNumber,
     });
-    sound.playDialClick(1400);
-  };
 
-  // Instant 1-Tap Activity Logger
-  const handleQuickBlock = (title: string, category: TimelineCategory, minutes: number, energy = 4) => {
-    const now = new Date();
-    const endMinutes = now.getHours() * 60 + now.getMinutes();
-    const startMinutes = (endMinutes - minutes + 1440) % 1440;
-
-    onAddEvent({
-      title,
-      category,
-      durationMinutes: minutes,
-      startTime: formatMins(startMinutes),
-      endTime: formatMins(endMinutes),
-      energyRating: energy,
-      dayNumber,
-    });
-    sound.playDialClick(1400);
-  };
-
-  // Submit custom form
-  const handleCustomSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!customTitle.trim()) return;
-
-    const now = new Date();
-    const endMinutes = now.getHours() * 60 + now.getMinutes();
-    const startMinutes = (endMinutes - customDuration + 1440) % 1440;
-
-    onAddEvent({
-      title: customTitle.trim(),
-      category: customCategory,
-      durationMinutes: customDuration,
-      startTime: formatMins(startMinutes),
-      endTime: formatMins(endMinutes),
-      energyRating: customEnergy,
-      notes: customNotes.trim() || undefined,
-      dayNumber,
-    });
-
-    setCustomTitle('');
-    setCustomNotes('');
+    setTitle('');
     setIsFormOpen(false);
     sound.playDialClick(1500);
   };
 
   return (
-    <div className="w-full h-full flex flex-col gap-2 overflow-hidden select-none">
-      {/* 1. 24-HOUR CADENCE MONITOR CARD */}
-      <section className="soft-card flex flex-col gap-1.5 shrink-0">
-        <div className="flex items-center justify-between">
+    <div className="w-full h-full flex flex-col gap-3 overflow-hidden select-none px-1">
+      {/* 1. 24-HOUR MINIMAL PROGRESS */}
+      <section className="flex flex-col gap-1.5 shrink-0 pt-1">
+        <div className="flex items-baseline justify-between">
           <div>
-            <div className="text-[12px] font-semibold text-stone-100 tracking-tight">
-              24-Hour Cadence
-            </div>
-            <div className="text-[9.5px] text-stone-400 font-medium">
-              Day {dayNumber} of 30 · {remainingHours}h uncommitted
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <span className="text-[13px] font-bold text-stone-100 tracking-tight">
+            <span className="text-2xl font-bold text-stone-100 tracking-tight">
               {totalHours}h
             </span>
-            <span className="text-[10px] text-stone-400">/ 24h</span>
-            <span className="px-2 py-0.5 rounded-full text-[9px] font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/20">
-              {percentComplete}%
-            </span>
+            <span className="text-xs text-stone-400 ml-1.5">of 24h logged</span>
           </div>
+          <span className="text-xs text-stone-400 font-medium">
+            {remainingHours}h left today
+          </span>
         </div>
 
-        {/* Smooth Pill Progress Track */}
-        <div className="flex flex-col gap-1 mt-0.5">
-          <div className="w-full h-2 bg-[#171412] p-[1.5px] rounded-full border border-white/5 overflow-hidden flex">
-            {totalMinutes > 0 ? (
-              <>
-                {categoryMinutes.rest > 0 && (
-                  <div
-                    style={{
-                      width: `${(categoryMinutes.rest / targetMinutes) * 100}%`,
-                      backgroundColor: '#c084fc',
-                    }}
-                    className="h-full first:rounded-l-full last:rounded-r-full transition-all"
-                  />
-                )}
-                {categoryMinutes.deep_work > 0 && (
-                  <div
-                    style={{
-                      width: `${(categoryMinutes.deep_work / targetMinutes) * 100}%`,
-                      backgroundColor: '#f59e0b',
-                    }}
-                    className="h-full first:rounded-l-full last:rounded-r-full transition-all"
-                  />
-                )}
-                {categoryMinutes.study > 0 && (
-                  <div
-                    style={{
-                      width: `${(categoryMinutes.study / targetMinutes) * 100}%`,
-                      backgroundColor: '#38bdf8',
-                    }}
-                    className="h-full first:rounded-l-full last:rounded-r-full transition-all"
-                  />
-                )}
-                {categoryMinutes.health > 0 && (
-                  <div
-                    style={{
-                      width: `${(categoryMinutes.health / targetMinutes) * 100}%`,
-                      backgroundColor: '#34d399',
-                    }}
-                    className="h-full first:rounded-l-full last:rounded-r-full transition-all"
-                  />
-                )}
-                {categoryMinutes.routine > 0 && (
-                  <div
-                    style={{
-                      width: `${(categoryMinutes.routine / targetMinutes) * 100}%`,
-                      backgroundColor: '#94a3b8',
-                    }}
-                    className="h-full first:rounded-l-full last:rounded-r-full transition-all"
-                  />
-                )}
-              </>
-            ) : (
-              <div className="w-full h-full bg-white/[0.03] rounded-full" />
-            )}
-          </div>
-          <div className="flex justify-between text-[8px] text-stone-500 font-medium px-1">
-            <span>0h</span>
-            <span>6h</span>
-            <span>12h</span>
-            <span>18h</span>
-            <span>24h</span>
-          </div>
-        </div>
-
-        {/* 5-Category Soft Tags Grid */}
-        <div className="grid grid-cols-5 gap-1 pt-1 border-t border-white/5 text-[9px]">
-          {(Object.keys(CATEGORY_CONFIG) as TimelineCategory[]).map((catKey) => {
-            const config = CATEGORY_CONFIG[catKey];
-            const hrs = (categoryMinutes[catKey] / 60).toFixed(1);
-
-            return (
-              <div key={catKey} className="flex flex-col">
-                <span className="text-stone-400 text-[8px] flex items-center gap-1 font-medium">
-                  <span
-                    className="w-1.5 h-1.5 rounded-full shrink-0"
-                    style={{ backgroundColor: config.dot }}
-                  />
-                  <span>{config.code}</span>
-                </span>
-                <span className="font-semibold text-stone-200 mt-0.5">{hrs}h</span>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 2. INSTANT 1-TAP QUICK LOGGERS */}
-      <section className="soft-card flex flex-col gap-1.5 shrink-0">
-        {/* Sleep Presets */}
-        <div className="flex flex-col gap-1">
-          <div className="text-[9px] text-stone-400 font-medium flex items-center justify-between">
-            <span>Overnight Sleep (Log Morning After):</span>
-          </div>
-          <div className="grid grid-cols-3 gap-1.5">
-            {[7, 7.5, 8].map((hrs) => (
-              <button
-                key={hrs}
-                onClick={() => handleQuickSleep(hrs)}
-                className="soft-btn"
-              >
-                {hrs}h Sleep
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Daytime Focus Sprints */}
-        <div className="flex flex-col gap-1 mt-0.5">
-          <div className="text-[9px] text-stone-400 font-medium flex items-center justify-between">
-            <span>Daytime Focus & Sprints:</span>
-          </div>
-          <div className="grid grid-cols-4 gap-1.5">
-            <button
-              onClick={() => handleQuickBlock('Deep Work Session', 'deep_work', 45, 5)}
-              className="soft-btn"
-            >
-              45m Work
-            </button>
-            <button
-              onClick={() => handleQuickBlock('Study & Technical Skill', 'study', 30, 4)}
-              className="soft-btn"
-            >
-              30m Study
-            </button>
-            <button
-              onClick={() => handleQuickBlock('Physical Fitness', 'health', 45, 4)}
-              className="soft-btn"
-            >
-              45m Health
-            </button>
-            <button
-              onClick={() => handleQuickBlock('Meal & Living Routine', 'routine', 30, 3)}
-              className="soft-btn"
-            >
-              30m Living
-            </button>
-          </div>
-        </div>
-
-        {/* Action Keys */}
-        <div className="grid grid-cols-2 gap-1.5 mt-0.5">
-          <button
-            onClick={() => {
-              setIsFormOpen(true);
-              sound.playDialClick(1300);
+        {/* Smooth Continuous Progress Pill */}
+        <div className="w-full h-2.5 bg-[#171412] p-[1.5px] rounded-full border border-white/5 overflow-hidden">
+          <div
+            className="h-full rounded-full transition-all duration-500"
+            style={{
+              width: `${Math.max(0, percentComplete)}%`,
+              backgroundColor: '#f59e0b',
             }}
-            className="soft-btn"
-          >
-            <Plus size={11} className="mr-1 inline text-amber-400" />
-            + Custom Entry
-          </button>
-
-          {onOpenTimer && (
-            <button
-              onClick={onOpenTimer}
-              className="soft-btn soft-btn-accent"
-            >
-              <Timer size={11} className="mr-1 inline" />
-              Focus Timer
-            </button>
-          )}
+          />
         </div>
       </section>
 
-      {/* 3. TODAY'S TIMELINE CHRONOLOGY */}
-      <section className="soft-card flex flex-col gap-1.5 flex-1 min-h-0 overflow-hidden">
+      {/* 2. LOG ACTIVITY INTERACTION */}
+      <section className="flex flex-col gap-2 shrink-0">
+        {/* Primary Action Button */}
+        <button
+          onClick={() => {
+            setTitle('');
+            setIsFormOpen(true);
+            sound.playDialClick(1300);
+          }}
+          className="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-stone-950 font-semibold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-amber-500/10 cursor-pointer"
+        >
+          <Plus size={15} />
+          <span>Log Activity</span>
+        </button>
+
+        {/* 5 Clean Quick Category Chips */}
+        <div className="flex items-center justify-between gap-1">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => handleOpenQuickLog(cat.id)}
+              className="flex-1 py-1.5 rounded-lg text-[10.5px] font-medium text-stone-300 bg-[#161412] hover:bg-[#201c18] active:scale-[0.97] border border-white/5 transition-all text-center cursor-pointer"
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. TODAY'S TIMELINE FEED */}
+      <section className="flex flex-col gap-1.5 flex-1 min-h-0 overflow-hidden pt-1">
         <div className="flex items-center justify-between pb-1 border-b border-white/5 shrink-0">
-          <div className="text-[11px] font-semibold text-stone-200">
+          <span className="text-xs font-semibold text-stone-300">
             Today&apos;s Timeline
-          </div>
-          <div className="text-[9.5px] text-stone-400 font-medium">
-            {totalHours}h logged · {events.length} {events.length === 1 ? 'block' : 'blocks'}
-          </div>
+          </span>
+          <span className="text-[10px] text-stone-500 font-medium">
+            {events.length} {events.length === 1 ? 'entry' : 'entries'}
+          </span>
         </div>
 
         {events.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-[10px] text-stone-500 italic text-center p-3">
-            <div>No temporal blocks logged today</div>
-            <div className="text-[8.5px] text-stone-600 mt-0.5">
-              Tap any quick button above to log your hours
-            </div>
+          <div className="flex-1 flex flex-col items-center justify-center text-center p-6 text-stone-500">
+            <p className="text-xs">Your day is open.</p>
+            <p className="text-[10.5px] text-stone-600 mt-1">Tap Log Activity to record your hours.</p>
           </div>
         ) : (
           <div className="flex-1 flex flex-col gap-1.5 overflow-y-auto pr-0.5 min-h-0">
             {events.map((evt) => {
-              const config = CATEGORY_CONFIG[evt.category] || CATEGORY_CONFIG.routine;
+              const catConfig = CATEGORIES.find((c) => c.id === evt.category);
 
               return (
                 <div
                   key={evt.id}
-                  className="flex items-center justify-between py-1.5 px-2 bg-stone-900/40 border border-white/5 rounded-xl shrink-0 hover:border-white/10 transition-colors"
+                  className="flex items-center justify-between py-2 px-3 bg-[#161412]/70 border border-white/5 rounded-xl shrink-0 hover:border-white/10 transition-colors"
                 >
-                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-300 font-semibold text-[10px] border border-amber-500/15 shrink-0">
                       {evt.durationMinutes >= 60
                         ? `${(evt.durationMinutes / 60).toFixed(1)}h`
@@ -360,19 +197,13 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
                     </span>
 
                     <div className="min-w-0 flex-1">
-                      <div className="text-stone-200 font-medium truncate text-[11px]">
+                      <div className="text-stone-200 font-medium truncate text-xs">
                         {evt.title}
                       </div>
-                      <div className="text-stone-400 text-[8.5px] flex items-center gap-1.5 mt-0.5">
-                        <span>{evt.startTime} - {evt.endTime}</span>
+                      <div className="text-stone-400 text-[9px] flex items-center gap-1.5 mt-0.5">
+                        <span>{evt.startTime} – {evt.endTime}</span>
                         <span>·</span>
-                        <span style={{ color: config.color }}>{config.label}</span>
-                        {evt.energyRating && (
-                          <>
-                            <span>·</span>
-                            <span>⚡ {evt.energyRating}/5</span>
-                          </>
-                        )}
+                        <span style={{ color: catConfig?.color }}>{catConfig?.label || 'General'}</span>
                       </div>
                     </div>
                   </div>
@@ -382,10 +213,10 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
                       onDeleteEvent(evt.id);
                       sound.playDialClick(900);
                     }}
-                    className="text-stone-500 hover:text-red-400 active:scale-95 p-1 text-[11px] ml-1 shrink-0 transition-colors"
-                    title="Remove Block"
+                    className="text-stone-500 hover:text-red-400 active:scale-95 p-1 transition-colors cursor-pointer"
+                    title="Remove"
                   >
-                    [✕]
+                    <X size={13} />
                   </button>
                 </div>
               );
@@ -394,113 +225,79 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
         )}
       </section>
 
-      {/* 4. MODAL: LOG CUSTOM ENTRY */}
+      {/* 4. CLEAN LOG ACTIVITY SHEET / MODAL */}
       {isFormOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-3 select-auto">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 select-auto">
           <div className="w-full max-w-[340px] bg-[#161412] border border-white/10 rounded-2xl p-4 flex flex-col gap-3 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 pb-2">
               <span className="font-semibold text-xs text-stone-100">
-                Log Custom Block
+                Log Activity
               </span>
               <button
                 type="button"
                 onClick={() => setIsFormOpen(false)}
-                className="text-stone-400 hover:text-stone-200 p-0.5"
+                className="text-stone-400 hover:text-stone-200 p-0.5 cursor-pointer"
               >
                 <X size={15} />
               </button>
             </div>
 
-            <form onSubmit={handleCustomSubmit} className="flex flex-col gap-2.5">
+            <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+              {/* Activity Category Selection */}
+              <div className="flex flex-wrap gap-1">
+                {CATEGORIES.map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setSelectedCategory(cat.id)}
+                    className={`flex-1 py-1.5 px-2 rounded-lg text-[10px] font-medium border transition-colors cursor-pointer ${
+                      selectedCategory === cat.id
+                        ? 'bg-amber-500/15 border-amber-500/40 text-amber-300 font-semibold'
+                        : 'bg-[#100e0c] border-white/5 text-stone-400 hover:text-stone-200'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Title Input */}
               <input
                 type="text"
-                placeholder="Block Title (e.g. System Design, Book Reading)"
-                value={customTitle}
-                onChange={(e) => setCustomTitle(e.target.value)}
-                required
+                placeholder="What did you work on? (optional)"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
                 className="w-full bg-[#100e0c] border border-white/10 rounded-xl px-3 py-2 text-xs text-stone-100 placeholder-stone-500 outline-none focus:border-amber-500/50 transition-colors"
               />
 
-              {/* Category selector */}
-              <div className="flex flex-wrap gap-1">
-                {(Object.keys(CATEGORY_CONFIG) as TimelineCategory[]).map((cat) => {
-                  const config = CATEGORY_CONFIG[cat];
-                  const isSelected = customCategory === cat;
-
-                  return (
+              {/* Duration Presets */}
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[10px] text-stone-400 font-medium">Duration:</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {QUICK_DURATIONS.map((d) => (
                     <button
-                      key={cat}
+                      key={d.minutes}
                       type="button"
-                      onClick={() => setCustomCategory(cat)}
-                      className={`px-2.5 py-1 rounded-lg text-[9px] font-medium border transition-colors ${
-                        isSelected
-                          ? 'bg-amber-500/15 border-amber-500/40 text-amber-300 font-semibold'
-                          : 'bg-black/30 border-white/5 text-stone-400 hover:text-stone-200'
-                      }`}
-                    >
-                      {config.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Duration presets */}
-              <div className="flex items-center justify-between text-[9.5px]">
-                <span className="text-stone-400 font-medium">Duration:</span>
-                <div className="flex flex-wrap gap-1">
-                  {DURATIONS.map((d) => (
-                    <button
-                      key={d}
-                      type="button"
-                      onClick={() => setCustomDuration(d)}
-                      className={`px-2 py-0.5 rounded-lg text-[9.5px] border transition-colors ${
-                        customDuration === d
+                      onClick={() => setSelectedDuration(d.minutes)}
+                      className={`px-2.5 py-1 rounded-lg text-[10px] border transition-colors cursor-pointer ${
+                        selectedDuration === d.minutes
                           ? 'bg-amber-500 text-stone-950 font-bold border-amber-400'
-                          : 'bg-black/40 text-stone-400 border-white/5 hover:text-stone-200'
+                          : 'bg-[#100e0c] text-stone-400 border-white/5 hover:text-stone-200'
                       }`}
                     >
-                      {d >= 60 ? `${(d / 60).toFixed(0)}h` : `${d}m`}
+                      {d.label}
                     </button>
                   ))}
                 </div>
               </div>
 
-              {/* Energy Rating */}
-              <div className="flex items-center justify-between text-[9.5px]">
-                <span className="text-stone-400 font-medium">Energy:</span>
-                <div className="flex gap-1">
-                  {[1, 2, 3, 4, 5].map((lvl) => (
-                    <button
-                      key={lvl}
-                      type="button"
-                      onClick={() => setCustomEnergy(lvl)}
-                      className={`px-2.5 py-0.5 rounded-lg text-[9.5px] border transition-colors ${
-                        customEnergy >= lvl
-                          ? 'bg-amber-500/20 border-amber-500/40 text-amber-300 font-semibold'
-                          : 'bg-black/30 border-white/5 text-stone-500'
-                      }`}
-                    >
-                      {lvl}/5
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Notes */}
-              <input
-                type="text"
-                placeholder="Optional notes or key takeaways..."
-                value={customNotes}
-                onChange={(e) => setCustomNotes(e.target.value)}
-                className="w-full bg-[#100e0c] border border-white/10 rounded-xl px-3 py-1.5 text-xs text-stone-200 placeholder-stone-500 outline-none focus:border-amber-500/50 transition-colors"
-              />
-
+              {/* Submit Button */}
               <button
                 type="submit"
-                className="w-full py-2 mt-1 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-stone-950 font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors shadow-lg shadow-amber-500/10"
+                className="w-full py-2.5 mt-1 bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-stone-950 font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-md shadow-amber-500/10 cursor-pointer"
               >
                 <Check size={14} />
-                <span>Commit Block to Timeline</span>
+                <span>Save Entry</span>
               </button>
             </form>
           </div>
