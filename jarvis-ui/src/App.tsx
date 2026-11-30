@@ -132,64 +132,65 @@ export default function App() {
   };
 
   return (
-    <div className="tva-cockpit">
-      {/* Retro CRT Scanline & Subtle Flicker */}
-      <div className="crt-flicker fixed inset-0 pointer-events-none z-[4]" />
-      <div className="crt-overlay fixed inset-0 pointer-events-none z-[5]" />
+    <div className="soft-cockpit">
+      {/* Subtle Ambient Vignette */}
+      <div className="crt-overlay" />
 
-      {/* 1. TOP STATUS BAR */}
-      <header className="tva-top-bar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span className="tva-badge">TVA</span>
+      {/* 1. TOP MINIMALIST HEADER */}
+      <header className="soft-top-bar">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span className="soft-badge">TVA</span>
           <span
             style={{
-              fontFamily: "'Share Tech Mono', monospace",
-              fontSize: '11px',
-              fontWeight: 700,
-              letterSpacing: '0.6px',
-              textTransform: 'uppercase',
-              color: '#ffffff',
+              fontSize: '12px',
+              fontWeight: 600,
+              letterSpacing: '0.2px',
+              color: '#f5f2eb',
             }}
           >
-            MISS MINUTES
+            Miss Minutes
           </span>
           <span
             style={{
-              fontFamily: "'Share Tech Mono', monospace",
-              fontSize: '9.5px',
-              color: 'rgba(255, 170, 43, 0.7)',
+              fontSize: '10.5px',
+              color: '#a3998e',
+              fontWeight: 400,
             }}
           >
-            DAY {dayNumber}/30
+            Day {dayNumber}/30
           </span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <span
             style={{
-              width: '5px',
-              height: '5px',
+              width: '6px',
+              height: '6px',
               borderRadius: '50%',
-              backgroundColor: '#ff6a00',
-              boxShadow: '0 0 5px #ff6a00',
+              backgroundColor: '#fbbf24',
+              boxShadow: '0 0 8px rgba(251, 191, 36, 0.6)',
               display: 'inline-block',
             }}
           />
           <span
             style={{
-              fontFamily: "'Share Tech Mono', monospace",
-              fontSize: '9px',
-              color: '#ffd080',
-              letterSpacing: '0.4px',
+              fontSize: '10px',
+              fontWeight: 500,
+              color: '#fbbf24',
+              letterSpacing: '0.3px',
             }}
           >
-            0.00% [STABLE]
+            Stable
           </span>
         </div>
       </header>
 
-      {/* 2. LIVING 3D MISS MINUTES MASCOT (SEAMLESS COMPACT STAGE) */}
-      <div className="tva-mascot-viewport" onClick={handleMascotPoke} title="Tap Miss Minutes to interact">
+      {/* 2. LIVING 3D MISS MINUTES MASCOT (SMOOTH FLOATING STAGE) */}
+      <div
+        className="soft-mascot-viewport"
+        onClick={handleMascotPoke}
+        title="Tap Miss Minutes to interact"
+      >
         {/* 3D WebGL Canvas Layer (Zero pointer interception) */}
         <div style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
           <MissMinutes3D
@@ -202,15 +203,17 @@ export default function App() {
           />
         </div>
 
-        {/* Vintage TVA CRT Teleprompter Ticker */}
-        <div className="tva-mascot-ticker">
-          <span style={{ color: '#ffaa2b', fontWeight: 700, marginRight: '6px' }}>MISS MINUTES:</span>
-          <span style={{ fontStyle: 'italic', color: '#ffedd5' }}>{forcedSpeech}</span>
+        {/* Soft Frosted Glass Dialogue Chip */}
+        <div className="soft-dialogue-chip">
+          <span style={{ color: '#fbbf24', fontWeight: 600, marginRight: '6px', fontStyle: 'normal' }}>
+            Miss Minutes:
+          </span>
+          <span>{forcedSpeech}</span>
         </div>
       </div>
 
-      {/* 3. MAIN COCKPIT DECK (ZERO PAGE-SCROLL) */}
-      <main className="tva-main-deck">
+      {/* 3. MAIN SMOOTH DECK (ZERO PAGE-SCROLL) */}
+      <main className="soft-main-deck">
         {activeTab === 'cycle' && (
           <Daily24HourCycle
             events={state.timelineEvents}
@@ -258,30 +261,30 @@ export default function App() {
         )}
       </main>
 
-      {/* 4. INTEGRATED INDUSTRIAL NAVIGATION DOCK */}
-      <nav className="tva-nav-dock">
+      {/* 4. INTEGRATED MINIMALIST NAVIGATION DOCK */}
+      <nav className="soft-nav-dock">
         <button
           onClick={() => handleSwitchTab('cycle')}
-          className={`tva-dock-btn ${activeTab === 'cycle' ? 'active' : ''}`}
+          className={`soft-dock-btn ${activeTab === 'cycle' ? 'active' : ''}`}
         >
-          <Clock size={13} color={activeTab === 'cycle' ? '#ffaa2b' : 'rgba(255, 170, 43, 0.65)'} />
-          <span>24H CYCLE</span>
+          <Clock size={13} color={activeTab === 'cycle' ? '#fbbf24' : '#a3998e'} />
+          <span>24h Cycle</span>
         </button>
 
         <button
           onClick={() => handleSwitchTab('timer')}
-          className={`tva-dock-btn ${activeTab === 'timer' ? 'active' : ''}`}
+          className={`soft-dock-btn ${activeTab === 'timer' ? 'active' : ''}`}
         >
-          <Timer size={13} color={activeTab === 'timer' ? '#ffaa2b' : 'rgba(255, 170, 43, 0.65)'} />
-          <span>CHRONO TIMER</span>
+          <Timer size={13} color={activeTab === 'timer' ? '#fbbf24' : '#a3998e'} />
+          <span>Chrono Timer</span>
         </button>
 
         <button
           onClick={() => handleSwitchTab('vault')}
-          className={`tva-dock-btn ${activeTab === 'vault' ? 'active' : ''}`}
+          className={`soft-dock-btn ${activeTab === 'vault' ? 'active' : ''}`}
         >
-          <Database size={13} color={activeTab === 'vault' ? '#ffaa2b' : 'rgba(255, 170, 43, 0.65)'} />
-          <span>DATA VAULT</span>
+          <Database size={13} color={activeTab === 'vault' ? '#fbbf24' : '#a3998e'} />
+          <span>Data Vault</span>
         </button>
       </nav>
     </div>
