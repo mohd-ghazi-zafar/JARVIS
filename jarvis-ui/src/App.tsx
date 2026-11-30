@@ -11,11 +11,11 @@ import { Clock, Timer, Database } from 'lucide-react';
 type ActiveTab = 'cycle' | 'timer' | 'vault';
 
 const VOICELINES = [
-  '"For all time. Always. Keep that timeline stable, sugar!"',
-  '"Hey y\'all! Welcome to the TVA! Let\'s log your 24 hours!"',
+  '"For all time. Always. Log your day on the timeline, sugar!"',
+  '"Hey y\'all! Welcome to the Time Variance Authority!"',
   '"Tick-tock, Variant! Don\'t let those hours slip away!"',
-  '"Everything\'s runnin\' smooth on the Sacred Timeline!"',
-  '"Hot dog! Pretty spry for a timeless clock, ain\'t I?"',
+  '"Hot dog! Another clean block recorded for the Sacred Timeline!"',
+  '"Everything\'s runnin\' smooth as clockwork today!"',
 ];
 
 export default function App() {
@@ -23,7 +23,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('cycle');
   const [forcedState, setForcedState] = useState<CharacterState>('idle');
   const [forcedSpeech, setForcedSpeech] = useState<string>(
-    '"For all time. Always. Log your 24-hour cycle, sugar!"'
+    '"For all time. Always. Log your day on the timeline, sugar!"'
   );
   const [nowMs] = useState(() => Date.now());
 
@@ -132,77 +132,72 @@ export default function App() {
   };
 
   return (
-    <div
-      style={{
-        position: 'relative',
-        width: '100%',
-        height: '100dvh',
-        maxHeight: '100dvh',
-        overflow: 'hidden',
-        backgroundColor: '#0c0502',
-        color: '#ffaa2b',
-        fontFamily: "'Share Tech Mono', monospace",
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        maxWidth: '440px',
-        margin: '0 auto',
-        padding: '6px 8px calc(6px + env(safe-area-inset-bottom, 2px)) 8px',
-        boxSizing: 'border-box',
-      }}
-    >
-      {/* Retro CRT Scanline & Flicker Overlays */}
+    <div className="tva-cockpit">
+      {/* Retro CRT Scanline & Subtle Flicker */}
       <div className="crt-flicker fixed inset-0 pointer-events-none z-[4]" />
       <div className="crt-overlay fixed inset-0 pointer-events-none z-[5]" />
 
-      {/* 1. HERO TVA CRT MONITOR: MISS MINUTES 3D (NON-INTERACTIVE, ANIMATED MASCOT) */}
-      <section
-        onClick={handleMascotPoke}
-        style={{
-          position: 'relative',
-          width: '100%',
-          height: '136px',
-          flexShrink: 0,
-          background: 'radial-gradient(ellipse at center, rgba(35, 16, 5, 0.95) 0%, rgba(12, 5, 1, 0.98) 100%)',
-          border: '1.5px solid rgba(255, 120, 0, 0.38)',
-          boxShadow: 'inset 0 0 20px rgba(255, 90, 0, 0.15), 0 3px 12px rgba(0, 0, 0, 0.6)',
-          borderRadius: '14px',
-          overflow: 'hidden',
-          cursor: 'pointer',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          padding: '6px 10px',
-          boxSizing: 'border-box',
-          zIndex: 10,
-        }}
-        title="Tap to interact with Miss Minutes"
-      >
-        {/* CRT HUD Header Bar */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', zIndex: 12, pointerEvents: 'none' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-            <span style={{ width: '5px', height: '5px', borderRadius: '50%', backgroundColor: '#ff6a00', boxShadow: '0 0 6px #ff6a00' }} />
-            <span style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '9.5px', fontWeight: 700, letterSpacing: '0.8px', textTransform: 'uppercase', color: '#ffeedd' }}>
-              TVA MONITRON // UNIT 01
-            </span>
-          </div>
-
-          <div style={{ fontFamily: "'Space Grotesk', monospace", fontSize: '9px', fontWeight: 700, color: '#ffd080', letterSpacing: '0.5px' }}>
-            DAY {dayNumber}/30 • 0.00% VARIANCE
-          </div>
+      {/* 1. TOP STATUS BAR */}
+      <header className="tva-top-bar">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <span
+            style={{
+              padding: '2px 5px',
+              borderRadius: '4px',
+              backgroundColor: 'rgba(255, 106, 0, 0.25)',
+              border: '1px solid rgba(255, 136, 0, 0.6)',
+              fontSize: '9.5px',
+              fontWeight: 700,
+              fontFamily: "'Space Grotesk', sans-serif",
+              color: '#ffd080',
+              letterSpacing: '0.5px',
+            }}
+          >
+            TVA
+          </span>
+          <span
+            style={{
+              fontFamily: "'Space Grotesk', sans-serif",
+              fontSize: '10.5px',
+              fontWeight: 700,
+              letterSpacing: '0.6px',
+              textTransform: 'uppercase',
+              color: '#ffffff',
+            }}
+          >
+            Temporal Monitor
+          </span>
         </div>
 
-        {/* 3D Miss Minutes WebGL Scene (Zero pointer-events, perfectly centered) */}
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            pointerEvents: 'none',
-            zIndex: 1,
-          }}
-        >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+          <span
+            style={{
+              width: '5px',
+              height: '5px',
+              borderRadius: '50%',
+              backgroundColor: '#ff6a00',
+              boxShadow: '0 0 5px #ff6a00',
+              display: 'inline-block',
+            }}
+          />
+          <span
+            style={{
+              fontFamily: 'monospace',
+              fontSize: '9.5px',
+              fontWeight: 700,
+              color: '#ffd080',
+              letterSpacing: '0.4px',
+            }}
+          >
+            DAY {dayNumber}/30 • 0.00% VARIANCE
+          </span>
+        </div>
+      </header>
+
+      {/* 2. LIVING 3D MISS MINUTES MASCOT (SEAMLESS COMPACT STAGE) */}
+      <div className="tva-mascot-viewport" onClick={handleMascotPoke} title="Tap to interact with Miss Minutes">
+        {/* 3D WebGL Canvas Layer (Zero pointer interception) */}
+        <div style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
           <MissMinutes3D
             compact={true}
             size="100%"
@@ -213,26 +208,15 @@ export default function App() {
           />
         </div>
 
-        {/* CRT Amber Phosphor Teleprompter Subtitle */}
-        <div
-          style={{
-            zIndex: 12,
-            pointerEvents: 'none',
-            textAlign: 'center',
-            backgroundColor: 'rgba(10, 4, 1, 0.65)',
-            border: '1px solid rgba(255, 120, 0, 0.2)',
-            borderRadius: '6px',
-            padding: '3px 8px',
-            backdropFilter: 'blur(4px)',
-          }}
-        >
+        {/* Vintage TVA Teleprompter Dialogue Bubble */}
+        <div className="tva-dialogue-chip">
           <p
             style={{
               fontSize: '10px',
               fontStyle: 'italic',
               color: '#ffe4c4',
-              letterSpacing: '0.3px',
-              textShadow: '0 0 6px rgba(255, 120, 0, 0.5)',
+              letterSpacing: '0.2px',
+              textShadow: '0 0 6px rgba(255, 120, 0, 0.4)',
               margin: 0,
               whiteSpace: 'nowrap',
               overflow: 'hidden',
@@ -242,22 +226,10 @@ export default function App() {
             {forcedSpeech}
           </p>
         </div>
-      </section>
+      </div>
 
-      {/* 2. MAIN CONSOLE STAGE (FILLS ALL REMAINING VIEWPORT HEIGHT, ZERO PAGE-SCROLL) */}
-      <main
-        style={{
-          flex: 1,
-          minHeight: 0,
-          width: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-          margin: '6px 0',
-          boxSizing: 'border-box',
-          zIndex: 10,
-        }}
-      >
+      {/* 3. MAIN COCKPIT DECK (ZERO PAGE-SCROLL) */}
+      <main className="tva-main-deck">
         {activeTab === 'cycle' && (
           <Daily24HourCycle
             events={state.timelineEvents}
@@ -271,13 +243,8 @@ export default function App() {
         {activeTab === 'timer' && (
           <div
             style={{
-              background: 'rgba(20, 10, 4, 0.7)',
-              border: '1px solid rgba(255, 120, 0, 0.22)',
-              borderRadius: '12px',
-              padding: '12px 10px',
               flex: 1,
               minHeight: 0,
-              overflowY: 'auto',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -310,42 +277,11 @@ export default function App() {
         )}
       </main>
 
-      {/* 3. TACTILE INDUSTRIAL NAVIGATION DOCK */}
-      <nav
-        style={{
-          flexShrink: 0,
-          background: 'rgba(18, 9, 3, 0.95)',
-          border: '1px solid rgba(255, 120, 0, 0.3)',
-          borderRadius: '10px',
-          display: 'flex',
-          justifyContent: 'space-around',
-          alignItems: 'center',
-          padding: '3px 4px',
-          width: '100%',
-          boxSizing: 'border-box',
-          zIndex: 30,
-        }}
-      >
+      {/* 4. INTEGRATED INDUSTRIAL NAVIGATION DOCK */}
+      <nav className="tva-nav-dock">
         <button
           onClick={() => handleSwitchTab('cycle')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '5px',
-            fontFamily: "'Space Grotesk', sans-serif",
-            fontSize: '9.5px',
-            fontWeight: 700,
-            textTransform: 'uppercase',
-            letterSpacing: '0.5px',
-            color: activeTab === 'cycle' ? '#ffffff' : 'rgba(255, 170, 43, 0.65)',
-            backgroundColor: activeTab === 'cycle' ? 'rgba(255, 106, 0, 0.25)' : 'transparent',
-            border: activeTab === 'cycle' ? '1px solid rgba(255, 170, 43, 0.6)' : '1px solid transparent',
-            borderRadius: '6px',
-            padding: '6px 12px',
-            cursor: 'pointer',
-            flex: 1,
-          }}
+          className={`tva-dock-btn ${activeTab === 'cycle' ? 'active' : ''}`}
         >
           <Clock size={13} color={activeTab === 'cycle' ? '#ffaa2b' : 'rgba(255, 170, 43, 0.65)'} />
           <span>24H CYCLE</span>
@@ -353,24 +289,7 @@ export default function App() {
 
         <button
           onClick={() => handleSwitchTab('timer')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '5px',
-            fontFamily: "'Space Grotesk', sans-serif",
-            fontSize: '9.5px',
-            fontWeight: 700,
-            textTransform: 'uppercase',
-            letterSpacing: '0.5px',
-            color: activeTab === 'timer' ? '#ffffff' : 'rgba(255, 170, 43, 0.65)',
-            backgroundColor: activeTab === 'timer' ? 'rgba(255, 106, 0, 0.25)' : 'transparent',
-            border: activeTab === 'timer' ? '1px solid rgba(255, 170, 43, 0.6)' : '1px solid transparent',
-            borderRadius: '6px',
-            padding: '6px 12px',
-            cursor: 'pointer',
-            flex: 1,
-          }}
+          className={`tva-dock-btn ${activeTab === 'timer' ? 'active' : ''}`}
         >
           <Timer size={13} color={activeTab === 'timer' ? '#ffaa2b' : 'rgba(255, 170, 43, 0.65)'} />
           <span>CHRONO TIMER</span>
@@ -378,24 +297,7 @@ export default function App() {
 
         <button
           onClick={() => handleSwitchTab('vault')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '5px',
-            fontFamily: "'Space Grotesk', sans-serif",
-            fontSize: '9.5px',
-            fontWeight: 700,
-            textTransform: 'uppercase',
-            letterSpacing: '0.5px',
-            color: activeTab === 'vault' ? '#ffffff' : 'rgba(255, 170, 43, 0.65)',
-            backgroundColor: activeTab === 'vault' ? 'rgba(255, 106, 0, 0.25)' : 'transparent',
-            border: activeTab === 'vault' ? '1px solid rgba(255, 170, 43, 0.6)' : '1px solid transparent',
-            borderRadius: '6px',
-            padding: '6px 12px',
-            cursor: 'pointer',
-            flex: 1,
-          }}
+          className={`tva-dock-btn ${activeTab === 'vault' ? 'active' : ''}`}
         >
           <Database size={13} color={activeTab === 'vault' ? '#ffaa2b' : 'rgba(255, 170, 43, 0.65)'} />
           <span>DATA VAULT</span>

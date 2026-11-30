@@ -607,9 +607,9 @@ export function MissMinutes3D({
     const width = container.clientWidth || (compact ? 90 : window.innerWidth);
     const height = container.clientHeight || (compact ? 90 : window.innerHeight);
 
-    const camera = new THREE.PerspectiveCamera(compact ? 46 : 42, width / height, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(compact ? 44 : 42, width / height, 0.1, 100);
     if (compact) {
-      camera.position.set(0, -0.05, 5.0);
+      camera.position.set(0, 0.05, 5.2);
     } else {
       camera.position.set(0, 0.15, 6.4);
     }
