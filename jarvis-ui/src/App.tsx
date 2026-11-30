@@ -191,7 +191,6 @@ export default function App() {
       <div
         className="soft-mascot-viewport"
         onClick={handleMascotPoke}
-        title="Tap Miss Minutes to interact"
       >
         {/* 3D WebGL Canvas Layer (Zero pointer interception) */}
         <div style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
@@ -222,7 +221,6 @@ export default function App() {
             onAddEvent={handleAddTimelineEvent}
             onDeleteEvent={handleDeleteTimelineEvent}
             experimentStartDate={state.experimentStartDate}
-            onOpenTimer={() => handleSwitchTab('timer')}
           />
         )}
 

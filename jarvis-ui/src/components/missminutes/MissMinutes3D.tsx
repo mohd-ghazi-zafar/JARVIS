@@ -609,7 +609,7 @@ export function MissMinutes3D({
 
     const camera = new THREE.PerspectiveCamera(compact ? 45 : 42, width / height, 0.1, 100);
     if (compact) {
-      camera.position.set(0, -0.28, 6.4);
+      camera.position.set(0, -0.2, 6.3);
     } else {
       camera.position.set(0, 0.15, 6.4);
     }
