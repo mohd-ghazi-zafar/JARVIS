@@ -96,11 +96,13 @@ body {
   letter-spacing: 0.5px;
 }
 
-/* 2. Miss Minutes 3D Hologram Deck */
+/* 2. Miss Minutes 3D Hologram Deck (Generous Hero Stage) */
 .soft-mascot-viewport {
   position: relative;
   width: 100%;
-  height: 155px;
+  height: 36dvh;
+  min-height: 225px;
+  max-height: 320px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -109,14 +111,14 @@ body {
   overflow: hidden;
   cursor: pointer;
   z-index: 5;
-  background: radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.08) 0%, transparent 68%);
+  background: radial-gradient(circle at 50% 45%, rgba(245, 158, 11, 0.1) 0%, transparent 68%);
 }
 
 .soft-dialogue-chip {
   z-index: 10;
   max-width: 90%;
-  margin-bottom: 4px;
-  background: rgba(22, 19, 16, 0.75);
+  margin-bottom: 6px;
+  background: rgba(22, 19, 16, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
   border-radius: 9999px;
@@ -141,8 +143,8 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 8px 14px calc(14px + env(safe-area-inset-bottom, 8px)) 14px;
-  gap: 10px;
+  padding: 4px 12px calc(10px + env(safe-area-inset-bottom, 8px)) 12px;
+  gap: 8px;
   z-index: 10;
 }
 
