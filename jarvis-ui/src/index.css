@@ -1,40 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Space+Grotesk:wght@500;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
   --tva-orange: #ff6a00;
   --tva-amber: #ffaa2b;
-  --tva-dark: #120902;
-  --tva-panel: rgba(24, 12, 4, 0.85);
+  --tva-dark: #0a0401;
+  --tva-panel: rgba(16, 8, 3, 0.95);
   --tva-alert: #ff2a00;
-
-  --bg-sage: #120902;
-  --bg-sage-light: #1c0e04;
-  --bg-sage-dark: #0a0401;
-  
-  --card-alabaster: rgba(28, 14, 5, 0.92);
-  --card-alabaster-hover: rgba(38, 20, 8, 0.95);
-  --card-subtle: rgba(22, 11, 4, 0.9);
-  
-  --accent-slate: #ff6a00;
-  --accent-slate-dark: #b83200;
-  --accent-slate-light: #ffaa2b;
-  
-  --text-primary: #ffedd5;
-  --text-secondary: #ffaa2b;
-  --text-muted: #d97706;
-  
-  --white: #FFFFFF;
-  --white-pill: rgba(255, 255, 255, 0.95);
-  
-  --border-subtle: rgba(255, 106, 0, 0.25);
-  --border-strong: rgba(255, 136, 0, 0.5);
-  
-  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 12px rgba(255, 106, 0, 0.1);
-  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 106, 0, 0.25);
-  --shadow-glow: 0 0 18px rgba(255, 106, 0, 0.8);
-  
-  --font-sans: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
-  --font-mono: 'Share Tech Mono', 'JetBrains Mono', monospace;
+  --font-mono: 'Share Tech Mono', monospace;
+  --font-sans: 'Space Grotesk', sans-serif;
 }
 
 * {
@@ -50,7 +23,7 @@ body {
   font-family: var(--font-mono);
   min-height: 100vh;
   width: 100%;
-  overflow-x: hidden;
+  overflow: hidden;
   user-select: none;
   -webkit-font-smoothing: antialiased;
 }
@@ -62,14 +35,14 @@ body {
   pointer-events: none;
   z-index: 5;
   background: 
-    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
-    radial-gradient(circle at center, transparent 58%, rgba(8, 3, 0, 0.85) 100%);
-  background-size: 100% 4px, 100% 100%;
+    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%),
+    radial-gradient(circle at center, transparent 65%, rgba(6, 2, 0, 0.85) 100%);
+  background-size: 100% 3px, 100% 100%;
 }
 
 .crt-flicker {
   animation: flicker 0.15s infinite;
-  opacity: 0.03;
+  opacity: 0.025;
   position: fixed;
   inset: 0;
   background: var(--tva-orange);
@@ -79,107 +52,36 @@ body {
 
 @keyframes flicker {
   0% { opacity: 0.02; }
-  50% { opacity: 0.045; }
+  50% { opacity: 0.035; }
   100% { opacity: 0.02; }
 }
 
-/* TVA Panel Styling */
+/* TVA Cockpit Container (Strict Single Mobile Viewport) */
 .tva-panel {
-  background: var(--tva-panel);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1.5px solid rgba(255, 136, 0, 0.45);
-  box-shadow: 0 0 20px rgba(255, 106, 0, 0.18), inset 0 0 12px rgba(255, 106, 0, 0.12);
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-.alert-mode .tva-panel {
-  border-color: rgba(255, 42, 0, 0.85);
-  box-shadow: 0 0 25px rgba(255, 42, 0, 0.35), inset 0 0 15px rgba(255, 42, 0, 0.2);
+  background: rgba(16, 8, 3, 0.9);
+  border: 1px solid rgba(255, 140, 0, 0.3);
+  box-shadow: 0 0 12px rgba(255, 106, 0, 0.12);
 }
 
 .tva-glow-text {
-  text-shadow: 0 0 8px rgba(255, 140, 0, 0.65);
+  text-shadow: 0 0 6px rgba(255, 140, 0, 0.6);
 }
 
-.alert-mode .tva-glow-text {
-  color: #ff4d29;
-  text-shadow: 0 0 10px rgba(255, 42, 0, 0.9);
-}
-
-/* Interactive Buttons */
 .tva-btn {
-  position: relative;
-  background: rgba(255, 106, 0, 0.12);
-  border: 1px solid rgba(255, 153, 0, 0.5);
-  color: #ffb84d;
-  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-  overflow: hidden;
+  background: rgba(255, 110, 0, 0.1);
+  border: 1px solid rgba(255, 140, 0, 0.35);
+  color: #ffaa2b;
   cursor: pointer;
+  transition: all 0.15s ease;
 }
 
-.tva-btn::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 184, 77, 0.25), transparent);
-  transition: left 0.4s ease;
-}
-
-.tva-btn:hover::before {
-  left: 100%;
-}
-
-.tva-btn:hover {
-  background: rgba(255, 106, 0, 0.28);
-  border-color: #ffaa2b;
-  color: #fff;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 14px rgba(255, 106, 0, 0.35);
-}
-
-.tva-btn:active {
-  transform: translateY(0) scale(0.97);
-}
-
-.tva-btn.active {
-  background: rgba(255, 106, 0, 0.42);
+.tva-btn:hover, .tva-btn.active {
+  background: rgba(255, 110, 0, 0.28);
   border-color: #ffd080;
   color: #ffffff;
-  box-shadow: 0 0 16px rgba(255, 120, 0, 0.6);
+  box-shadow: 0 0 10px rgba(255, 110, 0, 0.35);
 }
 
-.tva-btn.btn-alert.active, .tva-btn.btn-alert:hover {
-  background: rgba(255, 38, 0, 0.38);
-  border-color: #ff5533;
-  color: #fff;
-  box-shadow: 0 0 18px rgba(255, 38, 0, 0.65);
-}
-
-/* Speech Bubble */
-#speech-bubble {
-  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.font-display {
-  font-family: 'Space Grotesk', sans-serif;
-}
-
-/* Tabular figures across all numerals */
-.tabular-nums, .numeral {
-  font-family: var(--font-sans);
-  font-feature-settings: "tnum" 1;
-  font-variant-numeric: tabular-nums;
-}
-
-.mono {
-  font-family: var(--font-mono);
-}
-
-/* TVA Cockpit Architecture (Bespoke Mobile Single-Viewport Design) */
 .tva-cockpit {
   width: 100%;
   max-width: 440px;
@@ -189,27 +91,42 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background: radial-gradient(ellipse at 50% 12%, #1a0c04 0%, #0a0401 100%);
+  background: radial-gradient(ellipse at 50% 15%, #180a03 0%, #0a0401 100%);
   color: #ffaa2b;
   overflow: hidden;
   position: relative;
   box-sizing: border-box;
+  font-family: 'Share Tech Mono', monospace;
 }
 
+/* 1. Top Header */
 .tva-top-bar {
   flex-shrink: 0;
-  padding: 8px 12px 6px 12px;
+  padding: 6px 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid rgba(255, 120, 0, 0.12);
+  background: rgba(14, 7, 2, 0.95);
+  border-bottom: 1px solid rgba(255, 130, 0, 0.22);
   z-index: 10;
 }
 
+.tva-badge {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background-color: rgba(255, 106, 0, 0.25);
+  border: 1px solid rgba(255, 136, 0, 0.6);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #ffd080;
+  letter-spacing: 0.5px;
+}
+
+/* 2. Miss Minutes 3D Hologram Deck */
 .tva-mascot-viewport {
   position: relative;
   width: 100%;
-  height: 142px;
+  height: 115px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -218,43 +135,79 @@ body {
   overflow: hidden;
   cursor: pointer;
   z-index: 5;
+  background: radial-gradient(ellipse at 50% 40%, rgba(35, 15, 4, 0.6) 0%, rgba(10, 4, 1, 0.9) 100%);
+  border-bottom: 1px solid rgba(255, 130, 0, 0.2);
 }
 
-.tva-dialogue-chip {
+.tva-mascot-ticker {
   z-index: 10;
-  max-width: 92%;
-  margin-bottom: 4px;
-  background: rgba(18, 9, 3, 0.82);
-  border: 1px solid rgba(255, 130, 0, 0.28);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5), 0 0 12px rgba(255, 106, 0, 0.12);
-  border-radius: 999px;
-  padding: 4px 12px;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  width: 100%;
+  background: rgba(12, 5, 2, 0.88);
+  border-top: 1px solid rgba(255, 130, 0, 0.2);
+  padding: 3px 10px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9.5px;
+  color: #ffe4c4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-align: center;
   pointer-events: none;
 }
 
+/* 3. Main Deck */
 .tva-main-deck {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 4px 12px 6px 12px;
+  padding: 6px 10px;
   z-index: 10;
+  background: rgba(10, 4, 1, 0.98);
 }
 
+/* Industrial Pushbuttons */
+.tva-term-btn {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: #ffb84d;
+  background: rgba(255, 110, 0, 0.08);
+  border: 1px solid rgba(255, 140, 0, 0.35);
+  border-radius: 4px;
+  padding: 4px 6px;
+  cursor: pointer;
+  transition: all 0.12s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  user-select: none;
+  letter-spacing: 0.2px;
+}
+
+.tva-term-btn:hover {
+  background: rgba(255, 110, 0, 0.22);
+  border-color: #ffaa2b;
+  color: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 110, 0, 0.3);
+}
+
+.tva-term-btn:active {
+  transform: scale(0.97);
+  background: rgba(255, 110, 0, 0.35);
+  border-color: #ffd080;
+}
+
+/* 4. Bottom Dock */
 .tva-nav-dock {
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-around;
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 2px)) 8px;
-  background: rgba(14, 7, 2, 0.96);
-  border-top: 1px solid rgba(255, 120, 0, 0.18);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  padding: 5px 6px calc(5px + env(safe-area-inset-bottom, 2px)) 6px;
+  background: rgba(12, 6, 2, 0.98);
+  border-top: 1px solid rgba(255, 130, 0, 0.25);
   z-index: 20;
 }
 
@@ -264,18 +217,17 @@ body {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: 'Share Tech Mono', monospace;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.5px;
-  text-transform: uppercase;
-  padding: 7px 8px;
-  border-radius: 8px;
+  padding: 6px 4px;
+  border-radius: 4px;
   border: 1px solid transparent;
   background: transparent;
   color: rgba(255, 170, 43, 0.6);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.15s ease;
 }
 
 .tva-dock-btn.active {
@@ -285,169 +237,21 @@ body {
   box-shadow: 0 0 10px rgba(255, 106, 0, 0.25);
 }
 
-.tva-pushbtn {
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  background: rgba(255, 110, 0, 0.07);
-  border: 1px solid rgba(255, 140, 0, 0.28);
-  border-radius: 7px;
-  color: #ffedd5;
-  cursor: pointer;
-  transition: all 0.15s cubic-bezier(0.2, 0.8, 0.2, 1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  user-select: none;
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
 }
 
-.tva-pushbtn:hover {
-  background: rgba(255, 110, 0, 0.18);
-  border-color: rgba(255, 170, 43, 0.6);
-  color: #ffffff;
-  box-shadow: 0 0 10px rgba(255, 106, 0, 0.25);
+::-webkit-scrollbar-track {
+  background: rgba(10, 4, 1, 0.9);
 }
 
-.tva-pushbtn:active {
-  transform: scale(0.97);
-  background: rgba(255, 106, 0, 0.3);
-  border-color: #ffaa2b;
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 140, 0, 0.35);
+  border-radius: 2px;
 }
 
-/* Glass & Alabaster Surfaces */
-.card-alabaster {
-  background-color: var(--card-alabaster);
-  border-radius: 20px;
-  box-shadow: var(--shadow-card);
-  border: 1px solid var(--border-subtle);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.card-alabaster:active {
-  transform: scale(0.99);
-}
-
-/* Primary Slate Button */
-.btn-slate {
-  background-color: var(--accent-slate);
-  color: var(--white);
-  border: none;
-  border-radius: 9999px;
-  padding: 12px 24px;
-  font-size: 14px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(92, 114, 102, 0.25);
-  transition: all 0.18s ease;
-}
-
-.btn-slate:hover {
-  background-color: var(--accent-slate-dark);
-}
-
-.btn-slate:active {
-  transform: scale(0.97);
-}
-
-.btn-slate-outline {
-  background-color: transparent;
-  color: var(--accent-slate-dark);
-  border: 1.5px solid var(--accent-slate);
-  border-radius: 9999px;
-  padding: 10px 20px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.btn-slate-outline:hover {
-  background-color: rgba(92, 114, 102, 0.08);
-}
-
-/* Alabaster Pill Action */
-.pill-action {
-  background-color: var(--card-alabaster);
-  border: 1px solid var(--border-subtle);
-  border-radius: 9999px;
-  padding: 10px 18px;
-  color: var(--text-primary);
-  font-size: 13px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  box-shadow: var(--shadow-card);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.pill-action:active {
-  transform: scale(0.96);
-  background-color: var(--card-alabaster-hover);
-}
-
-/* Bottom Sheet Overlay */
-.sheet-backdrop {
-  position: fixed;
-  inset: 0;
-  background-color: rgba(28, 40, 34, 0.4);
-  backdrop-filter: blur(4px);
-  z-index: 100;
-  animation: fadeIn 0.2s ease-out;
-}
-
-.bottom-sheet {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 440px;
-  background-color: var(--card-alabaster);
-  border-top-left-radius: 32px;
-  border-top-right-radius: 32px;
-  box-shadow: 0 -10px 40px rgba(25, 38, 30, 0.2);
-  z-index: 101;
-  padding: 16px 24px 36px 24px;
-  animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-  max-height: 85vh;
-  overflow-y: auto;
-}
-
-.sheet-grabber {
-  width: 40px;
-  height: 4px;
-  border-radius: 999px;
-  background-color: var(--border-strong);
-  margin: 0 auto 16px auto;
-  cursor: pointer;
-}
-
-/* Custom Animations */
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes slideUp {
-  from { transform: translate(-50%, 100%); }
-  to { transform: translate(-50%, 0); }
-}
-
-/* Dial Cursor Styles */
-.dial-touch-zone {
-  touch-action: none;
-  cursor: grab;
-}
-
-.dial-touch-zone:active {
-  cursor: grabbing;
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 140, 0, 0.6);
 }

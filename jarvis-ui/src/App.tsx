@@ -140,32 +140,27 @@ export default function App() {
       {/* 1. TOP STATUS BAR */}
       <header className="tva-top-bar">
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <span className="tva-badge">TVA</span>
           <span
             style={{
-              padding: '2px 5px',
-              borderRadius: '4px',
-              backgroundColor: 'rgba(255, 106, 0, 0.25)',
-              border: '1px solid rgba(255, 136, 0, 0.6)',
-              fontSize: '9.5px',
-              fontWeight: 700,
-              fontFamily: "'Space Grotesk', sans-serif",
-              color: '#ffd080',
-              letterSpacing: '0.5px',
-            }}
-          >
-            TVA
-          </span>
-          <span
-            style={{
-              fontFamily: "'Space Grotesk', sans-serif",
-              fontSize: '10.5px',
+              fontFamily: "'Share Tech Mono', monospace",
+              fontSize: '11px',
               fontWeight: 700,
               letterSpacing: '0.6px',
               textTransform: 'uppercase',
               color: '#ffffff',
             }}
           >
-            Temporal Monitor
+            MISS MINUTES
+          </span>
+          <span
+            style={{
+              fontFamily: "'Share Tech Mono', monospace",
+              fontSize: '9.5px',
+              color: 'rgba(255, 170, 43, 0.7)',
+            }}
+          >
+            DAY {dayNumber}/30
           </span>
         </div>
 
@@ -182,20 +177,19 @@ export default function App() {
           />
           <span
             style={{
-              fontFamily: 'monospace',
-              fontSize: '9.5px',
-              fontWeight: 700,
+              fontFamily: "'Share Tech Mono', monospace",
+              fontSize: '9px',
               color: '#ffd080',
               letterSpacing: '0.4px',
             }}
           >
-            DAY {dayNumber}/30 • 0.00% VARIANCE
+            0.00% [STABLE]
           </span>
         </div>
       </header>
 
       {/* 2. LIVING 3D MISS MINUTES MASCOT (SEAMLESS COMPACT STAGE) */}
-      <div className="tva-mascot-viewport" onClick={handleMascotPoke} title="Tap to interact with Miss Minutes">
+      <div className="tva-mascot-viewport" onClick={handleMascotPoke} title="Tap Miss Minutes to interact">
         {/* 3D WebGL Canvas Layer (Zero pointer interception) */}
         <div style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }}>
           <MissMinutes3D
@@ -208,23 +202,10 @@ export default function App() {
           />
         </div>
 
-        {/* Vintage TVA Teleprompter Dialogue Bubble */}
-        <div className="tva-dialogue-chip">
-          <p
-            style={{
-              fontSize: '10px',
-              fontStyle: 'italic',
-              color: '#ffe4c4',
-              letterSpacing: '0.2px',
-              textShadow: '0 0 6px rgba(255, 120, 0, 0.4)',
-              margin: 0,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-            }}
-          >
-            {forcedSpeech}
-          </p>
+        {/* Vintage TVA CRT Teleprompter Ticker */}
+        <div className="tva-mascot-ticker">
+          <span style={{ color: '#ffaa2b', fontWeight: 700, marginRight: '6px' }}>MISS MINUTES:</span>
+          <span style={{ fontStyle: 'italic', color: '#ffedd5' }}>{forcedSpeech}</span>
         </div>
       </div>
 

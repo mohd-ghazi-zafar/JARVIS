@@ -607,9 +607,9 @@ export function MissMinutes3D({
     const width = container.clientWidth || (compact ? 90 : window.innerWidth);
     const height = container.clientHeight || (compact ? 90 : window.innerHeight);
 
-    const camera = new THREE.PerspectiveCamera(compact ? 44 : 42, width / height, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(compact ? 45 : 42, width / height, 0.1, 100);
     if (compact) {
-      camera.position.set(0, 0.05, 5.2);
+      camera.position.set(0, -0.28, 6.4);
     } else {
       camera.position.set(0, 0.15, 6.4);
     }
@@ -1198,8 +1198,8 @@ export function MissMinutes3D({
 
     const handleWindowResize = () => {
       if (!container || !cameraRef.current || !rendererRef.current) return;
-      const w = container.clientWidth || (compact ? 320 : window.innerWidth);
-      const h = container.clientHeight || (compact ? 135 : window.innerHeight);
+      const w = container.clientWidth || (compact ? 360 : window.innerWidth);
+      const h = container.clientHeight || (compact ? 115 : window.innerHeight);
       cameraRef.current.aspect = w / h;
       cameraRef.current.updateProjectionMatrix();
       rendererRef.current.setSize(w, h);
