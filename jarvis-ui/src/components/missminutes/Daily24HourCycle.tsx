@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Plus, X, Check, Trash2, Clock } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Plus, X, Check, Trash2 } from 'lucide-react';
 import type { TimelineCategory, TimelineEvent } from '../../types';
 import { sound } from '../../utils/audio';
 
@@ -10,6 +10,14 @@ interface Daily24HourCycleProps {
   experimentStartDate: string;
 }
 
+const CATEGORY_COLORS: Record<TimelineCategory, string> = {
+  rest: '#c084fc',      // Soft purple / lavender for sleep
+  deep_work: '#f59e0b', // Warm amber / gold for work
+  study: '#38bdf8',     // Sky blue for learning
+  health: '#34d399',    // Emerald for fitness
+  routine: '#94a3b8',   // Slate for living / routine
+};
+
 const QUICK_SUGGESTIONS: { label: string; title: string; category: TimelineCategory }[] = [
   { label: 'Sleep', title: 'Sleep', category: 'rest' },
   { label: 'Work', title: 'Deep Work', category: 'deep_work' },
@@ -17,6 +25,47 @@ const QUICK_SUGGESTIONS: { label: string; title: string; category: TimelineCateg
   { label: 'Fitness', title: 'Workout', category: 'health' },
   { label: 'Living', title: 'Daily Routine', category: 'routine' },
 ];
+
+function timeStringToMinutes(timeStr: string): number {
+  if (!timeStr) return 0;
+  const match12 = timeStr.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (match12) {
+    let h = parseInt(match12[1], 10);
+    const m = parseInt(match12[2], 10);
+    const p = match12[3].toUpperCase();
+    if (p === 'PM' && h < 12) h += 12;
+    if (p === 'AM' && h === 12) h = 0;
+    return h * 60 + m;
+  }
+  const match24 = timeStr.match(/^(\d{1,2}):(\d{2})$/);
+  if (match24) {
+    const h = parseInt(match24[1], 10);
+    const m = parseInt(match24[2], 10);
+    return h * 60 + m;
+  }
+  return 0;
+}
+
+function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number) {
+  const rad = ((angleDeg - 90) * Math.PI) / 180.0;
+  return {
+    x: cx + r * Math.cos(rad),
+    y: cy + r * Math.sin(rad),
+  };
+}
+
+function describeArc(cx: number, cy: number, r: number, startAngle: number, deltaAngle: number) {
+  if (deltaAngle <= 0) return '';
+  const clampedDelta = Math.min(deltaAngle, 359.99);
+  const start = polarToCartesian(cx, cy, r, startAngle);
+  const end = polarToCartesian(cx, cy, r, startAngle + clampedDelta);
+  const largeArcFlag = clampedDelta > 180 ? 1 : 0;
+
+  return [
+    'M', start.x, start.y,
+    'A', r, r, 0, largeArcFlag, 1, end.x, end.y,
+  ].join(' ');
+}
 
 export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
   events,
@@ -29,18 +78,22 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
   const [category, setCategory] = useState<TimelineCategory>('rest');
   const [startTime, setStartTime] = useState('23:00');
   const [endTime, setEndTime] = useState('07:00');
-  const [nowMs] = useState(() => Date.now());
+  const [nowDate, setNowDate] = useState(() => new Date());
 
-  // Calculate day number
+  // Keep current time needle updated
+  useEffect(() => {
+    const timer = setInterval(() => setNowDate(new Date()), 60000);
+    return () => clearInterval(timer);
+  }, []);
+
   const startMs = new Date(experimentStartDate).getTime();
-  const dayNumber = Math.max(1, Math.min(30, Math.floor((nowMs - startMs) / 86400000) + 1));
+  const dayNumber = Math.max(1, Math.min(30, Math.floor((nowDate.getTime() - startMs) / 86400000) + 1));
 
   // Compute total logged time
   const totalMinutes = events.reduce((sum, e) => sum + e.durationMinutes, 0);
   const totalHours = (totalMinutes / 60).toFixed(1);
   const remainingMinutes = Math.max(0, 1440 - totalMinutes);
   const remainingHours = (remainingMinutes / 60).toFixed(1);
-  const percentComplete = Math.min(100, Math.round((totalMinutes / 1440) * 100));
 
   // Helper to compute minutes between start and end (handles midnight crossing)
   const calculateDurationMinutes = (start: string, end: string) => {
@@ -58,7 +111,6 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
   const currentDurationMinutes = calculateDurationMinutes(startTime, endTime);
   const currentDurationHours = (currentDurationMinutes / 60).toFixed(1);
 
-  // Convert "23:00" to "11:00 PM"
   const format12h = (time24: string) => {
     if (!time24) return '';
     const [h, m] = time24.split(':').map(Number);
@@ -94,46 +146,145 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
     sound.playDialClick(1500);
   };
 
+  // Clock Geometry: 240x240 viewBox
+  const clockCenter = 120;
+  const clockRadius = 86;
+  const strokeWidth = 14;
+
+  // Current time position on 24-hour clock
+  const currentMinutesOfDay = nowDate.getHours() * 60 + nowDate.getMinutes();
+  const currentAngle = (currentMinutesOfDay / 1440) * 360;
+  const currentPos = polarToCartesian(clockCenter, clockCenter, clockRadius, currentAngle);
+
+  // Hour markers: 12a (0h), 6a (6h), 12p (12h), 6p (18h)
+  const hourMarkers = [
+    { label: '12a', angle: 0 },
+    { label: '3a', angle: 45 },
+    { label: '6a', angle: 90 },
+    { label: '9a', angle: 135 },
+    { label: '12p', angle: 180 },
+    { label: '3p', angle: 225 },
+    { label: '6p', angle: 270 },
+    { label: '9p', angle: 315 },
+  ];
+
   return (
-    <div className="w-full h-full flex flex-col gap-3 overflow-hidden select-none px-1">
-      {/* 1. 24-HOUR PROGRESS SUMMARY */}
-      <section className="flex flex-col gap-1.5 shrink-0 pt-1">
-        <div className="flex items-baseline justify-between">
-          <div>
-            <span className="text-2xl font-bold text-stone-100 tracking-tight">
+    <div className="w-full h-full flex flex-col gap-2 overflow-hidden select-none px-1">
+      {/* 1. VISUAL 24-HOUR TASK CLOCK */}
+      <section className="flex flex-col items-center justify-center shrink-0 relative py-1">
+        <div className="relative w-[215px] h-[215px] flex items-center justify-center">
+          <svg
+            viewBox="0 0 240 240"
+            className="w-full h-full transform -rotate-0 overflow-visible"
+          >
+            {/* Background Clock Track (Empty 24 hours) */}
+            <circle
+              cx={clockCenter}
+              cy={clockCenter}
+              r={clockRadius}
+              fill="none"
+              stroke="rgba(255, 255, 255, 0.05)"
+              strokeWidth={strokeWidth}
+            />
+
+            {/* Hour Markers & Ticks */}
+            {hourMarkers.map((m) => {
+              const tickOuter = polarToCartesian(clockCenter, clockCenter, clockRadius + 9, m.angle);
+              const tickInner = polarToCartesian(clockCenter, clockCenter, clockRadius + 4, m.angle);
+              const labelPos = polarToCartesian(clockCenter, clockCenter, clockRadius + 18, m.angle);
+              const isMajor = m.angle % 90 === 0;
+
+              return (
+                <g key={m.angle}>
+                  <line
+                    x1={tickInner.x}
+                    y1={tickInner.y}
+                    x2={tickOuter.x}
+                    y2={tickOuter.y}
+                    stroke={isMajor ? 'rgba(255, 255, 255, 0.3)' : 'rgba(255, 255, 255, 0.12)'}
+                    strokeWidth={isMajor ? 1.5 : 1}
+                  />
+                  {isMajor && (
+                    <text
+                      x={labelPos.x}
+                      y={labelPos.y}
+                      fill="rgba(168, 162, 158, 0.65)"
+                      fontSize="9"
+                      fontWeight="600"
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                    >
+                      {m.label}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+
+            {/* Task Time Slices (Arcs along the 24-hour rim) */}
+            {events.map((evt) => {
+              const startMins = timeStringToMinutes(evt.startTime);
+              const startAngle = (startMins / 1440) * 360;
+              const deltaAngle = (evt.durationMinutes / 1440) * 360;
+              const color = CATEGORY_COLORS[evt.category] || '#f59e0b';
+              const arcPath = describeArc(clockCenter, clockCenter, clockRadius, startAngle, deltaAngle);
+
+              if (!arcPath) return null;
+
+              return (
+                <path
+                  key={evt.id}
+                  d={arcPath}
+                  fill="none"
+                  stroke={color}
+                  strokeWidth={strokeWidth - 1}
+                  strokeLinecap="round"
+                  opacity={0.9}
+                  className="transition-all duration-300"
+                />
+              );
+            })}
+
+            {/* Real-Time "NOW" Indicator Dot on the 24-Hour Clock */}
+            <circle
+              cx={currentPos.x}
+              cy={currentPos.y}
+              r={5}
+              fill="#fbbf24"
+              className="animate-pulse"
+            />
+            <circle
+              cx={currentPos.x}
+              cy={currentPos.y}
+              r={2}
+              fill="#ffffff"
+            />
+          </svg>
+
+          {/* Center of the Clock: Quick Metric & Log Button */}
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-auto">
+            <span className="text-2xl font-bold tracking-tight text-stone-100 font-display">
               {totalHours}h
             </span>
-            <span className="text-xs text-stone-400 ml-1.5">of 24h logged</span>
+            <span className="text-[10px] text-stone-400 font-medium">
+              of 24h logged
+            </span>
+            <span className="text-[9.5px] text-amber-400/90 font-medium mt-0.5">
+              {remainingHours}h left
+            </span>
+
+            <button
+              onClick={() => handleOpenModal('Focus Session', 'deep_work', '09:00', '13:00')}
+              className="mt-1 px-3 py-1 rounded-full bg-amber-500 hover:bg-amber-400 active:scale-95 text-stone-950 font-semibold text-[10.5px] flex items-center gap-1 shadow-md shadow-amber-500/10 cursor-pointer transition-transform"
+            >
+              <Plus size={12} />
+              <span>Log Time</span>
+            </button>
           </div>
-          <span className="text-xs text-stone-400 font-medium">
-            {remainingHours}h remaining
-          </span>
         </div>
 
-        {/* Smooth Continuous Progress Pill */}
-        <div className="w-full h-2.5 bg-[#171412] p-[1.5px] rounded-full border border-white/5 overflow-hidden">
-          <div
-            className="h-full rounded-full transition-all duration-500"
-            style={{
-              width: `${Math.max(0, percentComplete)}%`,
-              backgroundColor: '#f59e0b',
-            }}
-          />
-        </div>
-      </section>
-
-      {/* 2. PRIMARY ACTION: LOG TIME */}
-      <section className="flex flex-col gap-2 shrink-0">
-        <button
-          onClick={() => handleOpenModal('Focus Session', 'deep_work', '09:00', '13:00')}
-          className="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-stone-950 font-semibold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-amber-500/10 cursor-pointer"
-        >
-          <Plus size={15} />
-          <span>+ Log Time</span>
-        </button>
-
-        {/* Quick Suggestion Chips */}
-        <div className="flex items-center justify-between gap-1">
+        {/* Quick Category Suggestion Pills */}
+        <div className="flex items-center justify-center gap-1.5 mt-2 w-full max-w-[340px]">
           {QUICK_SUGGESTIONS.map((sug) => (
             <button
               key={sug.label}
@@ -144,7 +295,7 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
                   handleOpenModal(sug.title, sug.category, '10:00', '12:00');
                 }
               }}
-              className="flex-1 py-1.5 rounded-lg text-[10.5px] font-medium text-stone-300 bg-[#161412] hover:bg-[#201c18] active:scale-[0.97] border border-white/5 transition-all text-center cursor-pointer"
+              className="flex-1 py-1 rounded-lg text-[10px] font-medium text-stone-300 bg-[#161412] hover:bg-[#201c18] active:scale-[0.97] border border-white/5 transition-all text-center cursor-pointer"
             >
               {sug.label}
             </button>
@@ -152,70 +303,80 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
         </div>
       </section>
 
-      {/* 3. TODAY'S TIMELINE ENTRIES */}
-      <section className="flex flex-col gap-1.5 flex-1 min-h-0 overflow-hidden pt-1">
-        <div className="flex items-center justify-between pb-1 border-b border-white/5 shrink-0">
+      {/* 2. TODAY'S SCHEDULE FEED */}
+      <section className="flex flex-col gap-1 flex-1 min-h-0 overflow-hidden pt-1">
+        <div className="flex items-center justify-between pb-1 border-b border-white/5 shrink-0 px-1">
           <span className="text-xs font-semibold text-stone-300">
             Today&apos;s Schedule
           </span>
           <span className="text-[10px] text-stone-500 font-medium">
-            {events.length} {events.length === 1 ? 'entry' : 'entries'}
+            {events.length} {events.length === 1 ? 'task' : 'tasks'}
           </span>
         </div>
 
         {events.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-center p-6 text-stone-500">
-            <Clock size={24} className="text-stone-600 mb-2 stroke-[1.5]" />
-            <p className="text-xs font-medium text-stone-400">No entries logged yet today</p>
-            <p className="text-[10.5px] text-stone-500 mt-1">Tap + Log Time to record your sleep and work hours.</p>
+          <div className="flex-1 flex flex-col items-center justify-center text-center p-4 text-stone-500">
+            <p className="text-xs font-medium text-stone-400">Clock is clear</p>
+            <p className="text-[10.5px] text-stone-500 mt-0.5">Tap Log Time to place tasks on your 24h clock.</p>
           </div>
         ) : (
           <div className="flex-1 flex flex-col gap-1.5 overflow-y-auto pr-0.5 min-h-0">
-            {events.map((evt) => (
-              <div
-                key={evt.id}
-                className="flex items-center justify-between py-2 px-3 bg-[#161412]/70 border border-white/5 rounded-xl shrink-0 hover:border-white/10 transition-colors"
-              >
-                <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-300 font-semibold text-[10.5px] border border-amber-500/15 shrink-0">
-                    {evt.durationMinutes >= 60
-                      ? `${(evt.durationMinutes / 60).toFixed(1)}h`
-                      : `${evt.durationMinutes}m`}
-                  </span>
+            {events.map((evt) => {
+              const color = CATEGORY_COLORS[evt.category] || '#f59e0b';
 
-                  <div className="min-w-0 flex-1">
-                    <div className="text-stone-200 font-medium truncate text-xs">
-                      {evt.title}
-                    </div>
-                    <div className="text-stone-400 text-[9.5px] flex items-center gap-1.5 mt-0.5">
-                      <span>{evt.startTime} – {evt.endTime}</span>
+              return (
+                <div
+                  key={evt.id}
+                  className="flex items-center justify-between py-2 px-3 bg-[#161412]/70 border border-white/5 rounded-xl shrink-0 hover:border-white/10 transition-colors"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <span
+                      style={{
+                        backgroundColor: `${color}15`,
+                        borderColor: `${color}30`,
+                        color: color,
+                      }}
+                      className="px-2 py-0.5 rounded-md font-semibold text-[10.5px] border shrink-0"
+                    >
+                      {evt.durationMinutes >= 60
+                        ? `${(evt.durationMinutes / 60).toFixed(1)}h`
+                        : `${evt.durationMinutes}m`}
+                    </span>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="text-stone-200 font-medium truncate text-xs">
+                        {evt.title}
+                      </div>
+                      <div className="text-stone-400 text-[9.5px] flex items-center gap-1.5 mt-0.5">
+                        <span>{evt.startTime} – {evt.endTime}</span>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <button
-                  onClick={() => {
-                    onDeleteEvent(evt.id);
-                    sound.playDialClick(900);
-                  }}
-                  className="text-stone-500 hover:text-red-400 active:scale-95 p-1 transition-colors cursor-pointer"
-                  title="Remove entry"
-                >
-                  <Trash2 size={13} />
-                </button>
-              </div>
-            ))}
+                  <button
+                    onClick={() => {
+                      onDeleteEvent(evt.id);
+                      sound.playDialClick(900);
+                    }}
+                    className="text-stone-500 hover:text-red-400 active:scale-95 p-1 transition-colors cursor-pointer"
+                    title="Remove task"
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
+              );
+            })}
           </div>
         )}
       </section>
 
-      {/* 4. CLEAN TIME-RANGE LOGGING MODAL */}
+      {/* 3. CLEAN TIME-RANGE LOGGING MODAL */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 select-auto">
           <div className="w-full max-w-[340px] bg-[#161412] border border-white/10 rounded-2xl p-4 flex flex-col gap-3 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 pb-2">
               <span className="font-semibold text-xs text-stone-100">
-                Log Time
+                Log Time to Clock
               </span>
               <button
                 type="button"
@@ -227,10 +388,10 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
             </div>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-              {/* Field 1: Activity Name Input */}
+              {/* Activity Name */}
               <div className="flex flex-col gap-1">
                 <label className="text-[10px] text-stone-400 font-medium">
-                  What did you do?
+                  Activity Name:
                 </label>
                 <input
                   type="text"
@@ -243,7 +404,7 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
                 />
               </div>
 
-              {/* Quick Preset Buttons */}
+              {/* Quick Category Chips */}
               <div className="flex flex-wrap gap-1">
                 {QUICK_SUGGESTIONS.map((sug) => (
                   <button
@@ -264,7 +425,7 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
                 ))}
               </div>
 
-              {/* Field 2 & 3: From and To Time Range */}
+              {/* From and To Times */}
               <div className="grid grid-cols-2 gap-2">
                 <div className="flex flex-col gap-1">
                   <label className="text-[10px] text-stone-400 font-medium">
@@ -293,7 +454,7 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
                 </div>
               </div>
 
-              {/* Auto-calculated Duration Display */}
+              {/* Calculated Duration Readout */}
               <div className="flex items-center justify-between px-3 py-2 bg-[#100e0c] rounded-xl border border-white/5">
                 <span className="text-[10px] text-stone-400 font-medium">
                   Calculated Duration:
@@ -310,7 +471,7 @@ export const Daily24HourCycle: React.FC<Daily24HourCycleProps> = ({
                 className="w-full py-2.5 mt-1 bg-amber-500 hover:bg-amber-400 active:scale-[0.99] disabled:opacity-50 text-stone-950 font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-md shadow-amber-500/10 cursor-pointer"
               >
                 <Check size={14} />
-                <span>Save Entry</span>
+                <span>Save to Clock</span>
               </button>
             </form>
           </div>
